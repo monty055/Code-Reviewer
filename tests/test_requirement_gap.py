@@ -249,6 +249,7 @@ def test_cli_requirement_gaps_sample_and_versions(tmp_path):
     assert "Extracted requirements" in extracted
     assert "Daily transfer limit is 3000." in versions
     assert "Daily transfer limit is 5000." in versions
+    assert "brd_v1.md" not in report_1
 
 
 def test_report_1_needs_two_artifacts_but_report_2_can_run_on_one():

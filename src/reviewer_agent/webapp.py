@@ -44,7 +44,7 @@ from .artifact_ingest import ArtifactIngestError, ingest_bytes
 from .design_extract import figma_token
 from .requirement_gap_export import GapExportError, render_gap_excel, render_gap_pdf
 from .standards_library import domain_choices, library_as_dict, load_library
-from .requirement_gap import load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
+from .requirement_gap import SAMPLE_FILES, load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
 from .requirement_gap_models import ArtifactKind
 from .requirement_gap_report import (
     render_bundle_json,
@@ -103,10 +103,11 @@ def create_app() -> Flask:
         root = EXAMPLES_DIR / "requirement_gap"
         if not root.exists():
             return jsonify({"error": "bundled requirement-gap sample not found"}), 404
-        files = []
-        for path in sorted(root.iterdir()):
-            if path.is_file():
-                files.append({"filename": path.name, "kind": _sample_kind(path.name)})
+        files = [
+            {"filename": filename, "kind": _sample_kind(filename)}
+            for _kind, filename in SAMPLE_FILES
+            if (root / filename).is_file()
+        ]
         return jsonify({"files": files, "default_domain": "bfs"})
 
     @app.post("/api/review")

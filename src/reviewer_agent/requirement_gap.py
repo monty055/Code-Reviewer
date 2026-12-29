@@ -80,9 +80,11 @@ def run_requirement_gap_analysis(
     version_comparison: VersionComparison | None = None
     if older_version and newer_version:
         version_comparison = compare_versions(older_version, newer_version)
-        for version_artifact in (older_version, newer_version):
-            if all(existing.filename != version_artifact.filename for existing in loaded):
-                loaded.append(version_artifact)
+        # The older upload is compared only as a version. Gap and standards
+        # checks use the current set, including the newer upload when it was
+        # not already part of that set.
+        if all(existing.filename != newer_version.filename for existing in loaded):
+            loaded.append(newer_version)
 
     if not loaded:
         raise ArtifactIngestError("Upload at least one artifact, or load the sample set.")

@@ -346,11 +346,13 @@ or design frame.
 
 The run also shows the requirements extracted automatically from every
 upload. You can mark two uploads as an older and a newer version of the same
-document and see added, removed, and changed requirements. Excel and PDF
-downloads contain the same gap report.
+document and see added, removed, and changed requirements. The older upload
+is used for that comparison. Gap and standards checks use the current
+documents, including the newer version. Excel and PDF downloads contain the
+same gap report.
 
-Report 1 needs at least two artifacts. Reports 2 and 3 can run on whatever
-set was uploaded.
+Report 1 needs at least two artifacts. Report 2 can run on whatever set was
+uploaded.
 
 ### Domain dropdown
 
@@ -397,10 +399,14 @@ reviewer-agent requirement-gaps \
     --domain bfs --framework iso-27001 --framework pci-dss --output-dir ./gap-out
 ```
 
-`--sample` loads `examples/requirement_gap/`. The sample set is a small
-retail-banking pack with intentional gaps: a duplicated password rule, a
-daily-limit conflict, a missing email notification, a design label that the
-stories never mention, and BRD sections that the sample BRD leaves out.
+`--sample` loads `brd.md`, `fsd.md`, `user_stories.md`, `design_export.json`,
+and `logic_sheet.csv` from `examples/requirement_gap/`. `--sample-versions`
+compares `brd_v1.md` with `brd.md`. The same folder also has `design_notes.txt`,
+`design_screen.png`, and `logic_sheet.xlsx` for a manual upload. The sample
+pack is a small retail-banking set with intentional gaps: a duplicated
+password rule, a daily-limit conflict, a missing email notification, a design
+label that the stories never mention, and BRD sections that the sample BRD
+leaves out.
 
 The output directory also receives `requirement-gaps.xlsx` and
 `requirement-gaps.pdf`. Mark two uploads with `--older` and `--newer` to

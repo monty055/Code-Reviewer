@@ -897,7 +897,7 @@
           .join("<br>");
         return `<tr>
           <td>${escapeHtml(item.item_id)}</td>
-          <td>${escapeHtml(item.framework || "")} ${escapeHtml(item.version || "")}</td>
+          <td>${escapeHtml(frameworkLabel(item.framework, item.version))}</td>
           <td>${escapeHtml(item.reference || item.title)}</td>
           <td>${escapeHtml(item.status || "")}</td>
           <td>${escapeHtml(item.expectation)}${evidence ? `<div class="evidence-cite">${evidence}</div>` : ""}</td>
@@ -919,6 +919,12 @@
       </div>`;
     container.appendChild(card);
     $("report-2-section").classList.remove("hidden");
+  }
+
+  function frameworkLabel(name, version) {
+    if (!name) return version || "";
+    if (!version || name.includes(version)) return name;
+    return `${name} ${version}`;
   }
 
   function renderFrameworkOptions() {

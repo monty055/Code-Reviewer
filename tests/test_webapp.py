@@ -200,6 +200,21 @@ def test_requirement_gap_sample_returns_both_reports_and_extracted_list(client):
     assert data["extracted_requirements"]
     assert data["extracted_requirements"][0]["location"]
     assert data["version_comparison"]["changed"]
+    assert any(
+        change["older_text"] == "Daily transfer limit is 3000."
+        and change["newer_text"] == "Daily transfer limit is 5000."
+        for change in data["version_comparison"]["changed"]
+    )
+    current_docs = {item["document"] for item in data["extracted_requirements"]}
+    assert "brd.md" in current_docs
+    assert "brd_v1.md" not in current_docs
+    conflict_docs = {
+        evidence["document"]
+        for finding in data["report_1"]["findings"]
+        if finding["title"] == "Conflicting daily transfer limit"
+        for evidence in finding["evidence"]
+    }
+    assert "brd_v1.md" not in conflict_docs
     categories = {finding["category"] for finding in data["report_1"]["findings"]}
     assert "Missing" in categories or "Partial" in categories
     assert "Conflicting" in categories

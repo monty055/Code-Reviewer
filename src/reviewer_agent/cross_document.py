@@ -532,6 +532,14 @@ def _normalize_number(value: str) -> str:
 def _excerpt_around(text: str, start: int, end: int, radius: int = 70) -> str:
     left = max(0, start - radius)
     right = min(len(text), end + radius)
+    if left > 0:
+        boundary = text.find(" ", left, start)
+        if boundary != -1:
+            left = boundary + 1
+    if right < len(text):
+        boundary = text.rfind(" ", end, right)
+        if boundary != -1:
+            right = boundary
     excerpt = re.sub(r"\s+", " ", text[left:right]).strip()
     return excerpt
 

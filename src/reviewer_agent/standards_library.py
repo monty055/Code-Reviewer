@@ -174,7 +174,10 @@ def selected_entries(domain_id: str, framework_ids: list[str] | None) -> tuple[L
     names: list[str] = []
     for framework_id in chosen:
         framework = domain.framework(framework_id)
-        names.append(f"{framework.name} {framework.version}")
+        if framework.version and framework.version not in framework.name:
+            names.append(f"{framework.name} {framework.version}")
+        else:
+            names.append(framework.name)
         entries.extend(framework.entries)
     if not entries:
         raise StandardsLibraryError("Select at least one framework from the standards library.")
