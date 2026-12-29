@@ -195,7 +195,7 @@ def test_requirement_gap_sample_returns_both_reports_and_extracted_list(client):
     assert resp.status_code == 200
     data = resp.get_json()
     assert data["report_1"]["finding_count"] > 0
-    assert data["report_2"]["checklist_name"] == "Standards library 2026.12.29: BFS"
+    assert data["report_2"]["checklist_name"] == "Standards library 2026.12.29.2: BFS"
     assert "report_3" not in data
     assert data["extracted_requirements"]
     assert data["extracted_requirements"][0]["location"]
@@ -230,7 +230,7 @@ def test_requirement_gap_standards_report_changes_with_domain(client):
     assert bfs["report_2"]["results"][0]["item_id"].startswith("BFS-")
     assert cms["report_2"]["results"][0]["item_id"].startswith("CMS-")
     library = client.get("/api/standards-library").get_json()
-    assert library["library_version"] == "2026.12.29"
+    assert library["library_version"] == "2026.12.29.2"
     assert {domain["domain_id"] for domain in library["domains"]} == {
         "bfs",
         "insurance",

@@ -321,9 +321,9 @@ As a user, I want ... so that ...
         <div id="framework-options" class="framework-options"></div>
         <p class="hint">Frameworks marked applicable stay off until you select them. Library version {{ library_version }}.</p>
         <div class="options__row">
-          <label class="checkbox-inline" title="{{ 'Uses your configured OPENAI_API_KEY for extra review notes.' if llm_configured else 'Requires OPENAI_API_KEY to be configured on the server.' }}">
+          <label class="checkbox-inline" title="{{ 'Sends the extracted requirements to your configured LLM to assess each standards entry.' if llm_configured else 'Requires OPENAI_API_KEY to be configured on the server.' }}">
             <input type="checkbox" id="req-gap-use-llm" {{ '' if llm_configured else 'disabled' }} />
-            Use LLM notes if a key is configured
+            Assess standards entries with the LLM
           </label>
         </div>
         <button type="button" id="run-requirement-gaps" class="primary-button">Run Requirement Gap Analysis</button>

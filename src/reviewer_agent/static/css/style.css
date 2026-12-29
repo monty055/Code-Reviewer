@@ -639,3 +639,25 @@ textarea#requirements-text {
   padding: 20px;
   border-top: 1px solid var(--panel-border);
 }
+
+.readiness-pill {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.readiness-pill--ok { background: rgba(46, 160, 67, 0.2); color: #6fdc8c; }
+.readiness-pill--partial { background: rgba(210, 153, 34, 0.2); color: #f0c060; }
+.readiness-pill--gap { background: rgba(218, 54, 51, 0.2); color: #ff8a85; }
+
+.library-group {
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.library-group summary { cursor: pointer; }
+#app-req-gaps .criteria-table a { color: var(--accent); }
+#extracted-section .table-scroll { max-height: 420px; overflow: auto; }

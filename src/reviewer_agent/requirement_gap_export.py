@@ -3,97 +3,124 @@
 from __future__ import annotations
 
 import io
+import re
 from xml.sax.saxutils import escape
 
 from .advanced_analysis import extracted_requirement_list
 from .requirement_gap_models import RequirementGapBundle
+
+_ILLEGAL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+# The built-in PDF fonts cover Windows-1252 only.
+_PDF_SUBSTITUTES = str.maketrans(
+    {"₹": "INR ", "≤": "<=", "≥": ">=", "→": "->", "←": "<-", "✓": "yes", "✔": "yes", "✗": "no", "‑": "-", "−": "-", "●": "•", "▪": "•"}
+)
 
 
 class GapExportError(RuntimeError):
     """Raised when an export dependency is missing or export fails."""
 
 
+def _clean(value) -> str:
+    return _ILLEGAL_RE.sub(" ", str(value if value is not None else ""))
+
+
 def render_gap_excel(bundle: RequirementGapBundle) -> bytes:
     try:
         from openpyxl import Workbook
+        from openpyxl.styles import Alignment, Font, PatternFill
+        from openpyxl.utils import get_column_letter
     except ImportError as exc:
         raise GapExportError(
-            'Exporting to Excel requires openpyxl. Install it with: pip install -e ".[sheets]"'
+            'Exporting to Excel requires openpyxl. Install it with: pip install -e ".[export]"'
         ) from exc
 
     workbook = Workbook()
-    summary = workbook.active
-    summary.title = "Summary"
-    summary.append(["Field", "Value"])
-    summary.append(["Domain", bundle.domain_label])
-    summary.append(["Library", bundle.standards.checklist_name])
-    summary.append(["Library version", bundle.standards.library_version])
-    summary.append(["Frameworks", ", ".join(bundle.standards.framework_names)])
-    summary.append(["Disclaimer", bundle.standards.disclaimer])
-    summary.append(["Artifacts", ", ".join(artifact.filename for artifact in bundle.artifacts)])
+    workbook.remove(workbook.active)
 
-    extracted = workbook.create_sheet("Extracted requirements")
-    extracted.append(["Document", "Type", "ID", "Location", "Text"])
-    for row in extracted_requirement_list(bundle.artifacts):
-        extracted.append([row["document"], row["artifact_kind"], row["item_id"], row["location"], row["text"]])
+    def sheet(title: str, header: list[str], rows: list[list], widths: list[int]) -> None:
+        ws = workbook.create_sheet(title)
+        for r, row in enumerate([header, *rows], start=1):
+            for c, value in enumerate(row, start=1):
+                cell = ws.cell(row=r, column=c, value=_clean(value)[:32000])
+                cell.data_type = "s"  # never treat document text as a formula
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+                if r == 1:
+                    cell.font = Font(bold=True, color="FFFFFF")
+                    cell.fill = PatternFill("solid", fgColor="33415C")
+        for c, width in enumerate(widths, start=1):
+            ws.column_dimensions[get_column_letter(c)].width = width
+        ws.freeze_panes = "A2"
+        if rows and len(header) > 2:
+            ws.auto_filter.ref = ws.dimensions
 
-    gaps = workbook.create_sheet("Document gaps")
-    gaps.append(["Category", "Severity", "Title", "Description", "Recommendation", "Evidence"])
-    if bundle.cross_document:
-        for finding in bundle.cross_document.findings:
-            gaps.append(
-                [
-                    finding.category.value,
-                    finding.severity.value,
-                    finding.title,
-                    finding.description,
-                    finding.recommendation,
-                    _evidence_text(finding.evidence),
-                ]
-            )
+    standards = bundle.standards
+    cross = bundle.cross_document
+    summary = [
+        ["Domain", bundle.domain_label],
+        ["Library", standards.checklist_name],
+        ["Library version", standards.library_version],
+        ["Frameworks", ", ".join(standards.framework_names)],
+        ["Analysis mode", bundle.analysis_mode],
+        ["Addressed entries", standards.covered_count],
+        ["Gaps", standards.gap_count],
+        ["Disclaimer", standards.disclaimer],
+        ["Artifacts", ", ".join(artifact.filename for artifact in bundle.artifacts)],
+    ]
+    notes = [*bundle.notes, *(cross.notes if cross else []), *standards.notes]
+    summary += [["Note", note] for note in notes]
+    sheet("Summary", ["Field", "Value"], summary, [22, 100])
 
-    checklist = workbook.create_sheet("Standards checklist")
-    checklist.append(
-        ["ID", "Framework", "Version", "Reference", "Status", "Requirement", "Applicability", "Source", "Evidence"]
+    sheet(
+        "Extracted requirements",
+        ["Document", "Type", "ID", "Location", "Text"],
+        [[r["document"], r["artifact_kind"], r["item_id"], r["location"], r["text"]] for r in extracted_requirement_list(bundle.artifacts)],
+        [24, 14, 12, 32, 90],
     )
-    for result in bundle.standards.results:
-        checklist.append(
-            [
-                result.item_id,
-                result.framework,
-                result.version,
-                result.reference,
-                result.status,
-                result.expectation,
-                result.applicability,
-                result.source_url,
-                _evidence_text(result.evidence),
-            ]
-        )
+    sheet(
+        "Document gaps",
+        ["Category", "Severity", "Title", "Description", "Recommendation", "Evidence"],
+        [
+            [f.category.value, f.severity.value, f.title, f.description, f.recommendation, _evidence_text(f.evidence)]
+            for f in (cross.findings if cross else [])
+        ],
+        [16, 10, 36, 60, 40, 70],
+    )
+    sheet(
+        "Standards checklist",
+        ["ID", "Framework", "Version", "Reference", "Title", "Status", "Requirement", "Recommendation", "Evidence", "Assessed by", "Applicability", "Source"],
+        [
+            [r.item_id, r.framework, r.version, r.reference, r.title, r.status, r.expectation, r.recommendation,
+             _evidence_text(r.evidence), r.assessed_by, r.applicability, r.source_url]
+            for r in standards.results
+        ],
+        [24, 22, 14, 28, 26, 14, 55, 45, 60, 12, 40, 40],
+    )
 
     if bundle.version_comparison:
-        versions = workbook.create_sheet("Version comparison")
-        versions.append(["Change", "Older", "Newer", "Older location", "Newer location"])
         comparison = bundle.version_comparison
-        for change in comparison.added + comparison.removed + comparison.changed:
-            versions.append(
-                [
-                    change.change,
-                    change.older_text,
-                    change.newer_text,
-                    change.older_location,
-                    change.newer_location,
-                ]
-            )
+        sheet(
+            "Version comparison",
+            ["Change", "Older", "Newer", "Older location", "Newer location"],
+            [
+                [c.change, c.older_text, c.newer_text, c.older_location, c.newer_location]
+                for c in comparison.added + comparison.removed + comparison.changed
+            ],
+            [12, 60, 60, 30, 30],
+        )
 
     buffer = io.BytesIO()
     workbook.save(buffer)
     return buffer.getvalue()
 
 
+def _pdf_text(text) -> str:
+    text = _clean(text).translate(_PDF_SUBSTITUTES)
+    text = text.encode("cp1252", errors="replace").decode("cp1252")
+    return escape(text).replace("\n", "<br/>")
+
+
 def render_gap_pdf(bundle: RequirementGapBundle) -> bytes:
     try:
-        from reportlab.lib import colors
         from reportlab.lib.pagesizes import letter
         from reportlab.lib.styles import getSampleStyleSheet
         from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
@@ -104,60 +131,65 @@ def render_gap_pdf(bundle: RequirementGapBundle) -> bytes:
 
     styles = getSampleStyleSheet()
     body = styles["BodyText"]
-    body.fontSize = 8
+    body.fontSize = 9
+    body.leading = 12
     heading = styles["Heading2"]
 
-    def para(text: str, style=body) -> Paragraph:
-        return Paragraph(escape(text or "").replace("\n", "<br/>"), style)
+    def para(text: str, label: str = "") -> Paragraph:
+        prefix = f"<b>{_pdf_text(label)}</b> " if label else ""
+        return Paragraph(prefix + _pdf_text(text), body)
 
+    standards = bundle.standards
+    cross = bundle.cross_document
     story = [
         Paragraph("Requirement gap report", styles["Heading1"]),
-        para(f"Domain: {bundle.domain_label}"),
-        para(f"Library: {bundle.standards.checklist_name}"),
-        para(bundle.standards.disclaimer),
+        para(bundle.domain_label, "Domain:"),
+        para(standards.checklist_name, "Library:"),
+        para(", ".join(standards.framework_names), "Frameworks:"),
+        para(", ".join(a.filename for a in bundle.artifacts), "Artifacts:"),
+        para(standards.disclaimer),
         Spacer(1, 8),
-        Paragraph("Extracted requirements", heading),
+        Paragraph("Report 1: Document gaps", heading),
     ]
-    for row in extracted_requirement_list(bundle.artifacts):
-        story.append(para(f"{row['document']} ({row['location']}): {row['text']}"))
-
-    story.append(Paragraph("Document gaps", heading))
-    if bundle.cross_document and bundle.cross_document.findings:
-        for finding in bundle.cross_document.findings:
-            story.append(
-                para(
-                    f"{finding.category.value} / {finding.severity.value}: {finding.title}. "
-                    f"{finding.description} Evidence: {_evidence_text(finding.evidence)}"
-                )
-            )
-    else:
+    for note in cross.notes if cross else []:
+        story.append(para(note))
+    if cross and cross.findings:
+        for f in cross.findings:
+            story.append(para(f.description, f"{f.category.value} / {f.severity.value}: {f.title}."))
+            story.append(para(f.recommendation, "Recommendation:"))
+            story.append(para(_evidence_text(f.evidence), "Evidence:"))
+            story.append(Spacer(1, 4))
+    elif not (cross and cross.notes):
         story.append(para("No document gaps were identified."))
 
-    story.append(Paragraph("Standards readiness assessment", heading))
-    story.append(para("This is not a compliance certification."))
-    for result in bundle.standards.results:
-        story.append(
-            para(
-                f"{result.item_id} [{result.status}] {result.framework} {result.version} "
-                f"{result.reference}: {result.expectation} Evidence: {_evidence_text(result.evidence)}"
-            )
-        )
+    story.append(Paragraph("Report 2: Standards readiness assessment", heading))
+    story.append(para(f"{standards.covered_count} addressed, {standards.gap_count} gap(s). This is not a compliance certification."))
+    for note in [*bundle.notes, *standards.notes]:
+        story.append(para(note))
+    for r in standards.results:
+        story.append(para(f"{r.framework} {r.version}, {r.reference}: {r.expectation}", f"{r.item_id} [{r.status}] {r.title}."))
+        story.append(para(r.recommendation, "Recommendation:"))
+        if r.evidence:
+            story.append(para(_evidence_text(r.evidence), "Evidence:"))
+        story.append(Spacer(1, 4))
 
     if bundle.version_comparison:
-        story.append(Paragraph("Version comparison", heading))
         comparison = bundle.version_comparison
+        story.append(Paragraph("Version comparison", heading))
         story.append(para(f"{comparison.older_document} to {comparison.newer_document}"))
-        for change in comparison.added + comparison.removed + comparison.changed:
-            story.append(
-                para(
-                    f"{change.change}: older '{change.older_text}' ({change.older_location}); "
-                    f"newer '{change.newer_text}' ({change.newer_location})"
-                )
-            )
+        for c in comparison.added:
+            story.append(para(f"{c.newer_text} ({c.newer_location})", "Added:"))
+        for c in comparison.removed:
+            story.append(para(f"{c.older_text} ({c.older_location})", "Removed:"))
+        for c in comparison.changed:
+            story.append(para(f"'{c.older_text}' ({c.older_location}) became '{c.newer_text}' ({c.newer_location})", "Changed:"))
+
+    story.append(Paragraph("Appendix: Extracted requirements", heading))
+    for row in extracted_requirement_list(bundle.artifacts):
+        story.append(para(row["text"], f"{row['item_id']} - {row['document']} ({row['location']}):"))
 
     buffer = io.BytesIO()
-    document = SimpleDocTemplate(buffer, pagesize=letter, title="Requirement gap report")
-    document.build(story)
+    SimpleDocTemplate(buffer, pagesize=letter, title="Requirement gap report").build(story)
     return buffer.getvalue()
 
 
@@ -166,4 +198,4 @@ def _evidence_text(evidence) -> str:
     for item in evidence:
         location = f" ({item.location})" if item.location else ""
         parts.append(f"{item.document}{location}: {item.excerpt}")
-    return " | ".join(parts)
+    return "\n".join(parts)

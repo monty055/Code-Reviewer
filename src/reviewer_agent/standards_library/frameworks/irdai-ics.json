@@ -1,0 +1,181 @@
+{
+  "framework_id": "irdai-ics",
+  "id_prefix": "IRDAI",
+  "name": "IRDAI Information and Cyber Security Guidelines",
+  "version": "2.0 (April 2026)",
+  "applicability": "Select for insurers, foreign reinsurance branches, and IRDAI-regulated intermediaries. Entries come from the Section 2 security domain policies, which entities use to frame their own policies.",
+  "source_url": "https://irdai.gov.in/web/guest/document-detail?documentId=9189223",
+  "entries": [
+    {
+      "key": "2.3-3.1-2",
+      "reference": "Policy 2.3, clause 3.1(2)",
+      "title": "Unique user IDs",
+      "requirement": "Each user ID or account uniquely identifies only one user or process.",
+      "match_keywords": [
+        "unique* + user id*|userid*|user identifier*|username*|user name*|login id*|account id*|identit*",
+        "no shared account*|shared accounts are prohibited|shared accounts shall not|prohibit* shared|generic accounts|shared login*|one account per user"
+      ],
+      "partial_keywords": [
+        "individual account*"
+      ]
+    },
+    {
+      "key": "2.3-3.3-4",
+      "reference": "Policy 2.3, clause 3.3(4)",
+      "title": "Segregation of duties",
+      "requirement": "Access levels enforce segregation of duties and the need-to-know principle.",
+      "match_keywords": [
+        "segregation of duties|separation of duties|need to know|maker checker|four eyes|least privilege"
+      ],
+      "partial_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted"
+      ]
+    },
+    {
+      "key": "2.3-3.4-8",
+      "reference": "Policy 2.3, clause 3.4(8)",
+      "title": "Two-factor authentication",
+      "requirement": "Two-factor authentication is mandatory when the access request comes from a device or network the organization does not own.",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*"
+      ],
+      "partial_keywords": [
+        "one time password|one time passcode|one time code|otp|totp"
+      ]
+    },
+    {
+      "key": "2.3-3.6-4",
+      "reference": "Policy 2.3, clause 3.6(4)",
+      "title": "Account lockout",
+      "requirement": "The log-on process locks the account once the retry limit is reached.",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password"
+      ]
+    },
+    {
+      "key": "2.3-3.6-8",
+      "reference": "Policy 2.3, clause 3.6(8)",
+      "title": "Inactive session termination",
+      "requirement": "Inactive sessions end after a defined period of inactivity.",
+      "match_keywords": [
+        "session timeout|idle timeout|inactivity timeout|session time out|idle time out|auto logout|automatic logout|auto logoff",
+        "inactiv*|idle + logout|log out|logged out|sign out|signed out|terminat*|expir*|timeout|end|ends|ended|re authenticat*|reauthenticat*"
+      ]
+    },
+    {
+      "key": "2.5-3.1.2.3-1",
+      "reference": "Policy 2.5, clause 3.1.2.3(1)",
+      "title": "Input validation",
+      "requirement": "Validate data input to applications so it is correct and appropriate.",
+      "match_keywords": [
+        "input validation|server side validation",
+        "validat*|saniti* + user input*|all input*|input data|untrusted input*|inputs",
+        "sql injection|injection attack*|command injection|prevent* injection|parameteri*ed quer*|parameteri*ed|prepared statement*|input saniti*|saniti*e* input|saniti*e* user input|output encoding|cross site scripting|xss",
+        "validat* + input*|data entry|entered data|form data"
+      ],
+      "partial_keywords": [
+        "validation rule*"
+      ]
+    },
+    {
+      "key": "2.5-3.2.6-5",
+      "reference": "Policy 2.5, clause 3.2.6(5)",
+      "title": "No live personal data in testing",
+      "requirement": "Avoid using operational data containing personal or confidential information for testing.",
+      "match_keywords": [
+        "test*|non production|uat|lower environment* + mask*|anonymi*|synthetic|pseudonymi*|obfuscat*|production data|live data|real data|operational data"
+      ],
+      "partial_keywords": [
+        "test data"
+      ]
+    },
+    {
+      "key": "2.10-3.6-3",
+      "reference": "Policy 2.10, clause 3.6(3)",
+      "title": "Cyber incident reporting",
+      "requirement": "Report cyber incidents to CERT-In within 6 hours of noticing them, with a copy to IRDAI.",
+      "match_keywords": [
+        "cert in|certin",
+        "incident*|breach* + report*|notif*|escalat* + hour*|regulator*|irdai"
+      ],
+      "partial_keywords": [
+        "incident response|incident management"
+      ],
+      "threshold": {
+        "label": "within 6 hours",
+        "kind": "duration",
+        "op": "max",
+        "value": 21600,
+        "required": true
+      }
+    },
+    {
+      "key": "2.12-3.1-3",
+      "reference": "Policy 2.12, clause 3.1(3)",
+      "title": "Cryptographic controls",
+      "requirement": "Use cryptographic controls for confidential and restricted information carried on mobile or removable media or across communication lines.",
+      "match_keywords": [
+        "encrypt*|cryptograph*|aes 128|aes 256|aes128|aes256|aes|tls|hsm|key management service|kms",
+        "data at rest|data in transit + protect*|secur*"
+      ]
+    },
+    {
+      "key": "2.13-3.3",
+      "reference": "Policy 2.13, clause 3.3",
+      "title": "RTO and RPO",
+      "requirement": "Define RTO and RPO for all applications based on business requirements.",
+      "match_keywords": [
+        "rto|rpo|recovery time objective|recovery point objective"
+      ],
+      "partial_keywords": [
+        "disaster recovery|business continuity"
+      ]
+    },
+    {
+      "key": "2.16-3.2-11",
+      "reference": "Policy 2.16, clause 3.2(11)",
+      "title": "Protected logs",
+      "requirement": "Protect logging facilities and log information against tampering and unauthorized access.",
+      "match_keywords": [
+        "log|logs|logging|audit trail* + tamper*|immutable|protect*|append only|write once|unauthori*|cannot be modified|cannot be deleted|read only"
+      ],
+      "partial_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*"
+      ]
+    },
+    {
+      "key": "2.16-3.2-14",
+      "reference": "Policy 2.16, clause 3.2(14)",
+      "title": "Log retention in India",
+      "requirement": "Keep ICT infrastructure logs for a rolling period of 180 days within Indian jurisdiction.",
+      "match_keywords": [
+        "log|logs|audit trail* + retain*|retention|kept|keep|stored for|maintain* for|preserv*"
+      ],
+      "threshold": {
+        "label": "at least 180 days",
+        "kind": "duration",
+        "op": "min",
+        "value": 15552000,
+        "required": true
+      }
+    },
+    {
+      "key": "2.16-3.5.1-3",
+      "reference": "Policy 2.16, clause 3.5.1(3)",
+      "title": "VA and PT for internet-facing systems",
+      "requirement": "Run vulnerability assessment and external penetration testing of internet-facing systems every 6 months through a CERT-In empanelled auditor.",
+      "match_keywords": [
+        "vulnerability assessment*|penetration test*|pen test*|vapt|va pt"
+      ],
+      "partial_keywords": [
+        "security testing"
+      ]
+    }
+  ]
+}

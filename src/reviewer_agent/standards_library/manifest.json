@@ -1,6 +1,6 @@
 {
   "library_id": "requirement-gap-standards",
-  "library_version": "2026.12.29",
+  "library_version": "2026.12.29.2",
   "assessment_kind": "readiness",
   "disclaimer": "This library supports a readiness assessment against selected entries. It is not a compliance certification, legal opinion, or audit.",
   "domains": [

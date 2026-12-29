@@ -1,0 +1,178 @@
+{
+  "framework_id": "cfr-part-11",
+  "id_prefix": "CFR11",
+  "name": "21 CFR Part 11",
+  "version": "current eCFR",
+  "applicability": "Select when electronic records or electronic signatures are used in place of paper records or handwritten signatures under FDA record requirements.",
+  "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11",
+  "entries": [
+    {
+      "key": "11.10a",
+      "reference": "21 CFR 11.10(a)",
+      "title": "System validation",
+      "requirement": "Validate the system for accuracy, reliability, consistent intended performance, and detection of invalid or altered records.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "validat* + system + gxp|gmp|intended use|intended performance|accuracy and reliability|part 11",
+        "computer system validation|computerised system validation|computerized system validation|csv|validation plan|validation protocol|validation report|iq oq pq|installation qualification|operational qualification|performance qualification|gxp validation|validated system|system shall be validated|system must be validated|system will be validated"
+      ],
+      "partial_keywords": [
+        "validation"
+      ]
+    },
+    {
+      "key": "11.10b",
+      "reference": "21 CFR 11.10(b)",
+      "title": "Accurate and complete copies",
+      "requirement": "Generate accurate and complete copies of records in human-readable and electronic form for inspection.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "human readable|accurate and complete cop*|complete cop*",
+        "export*|print*|generat* + record*|cop*|report* + inspection|fda|regulator*|readable"
+      ],
+      "partial_keywords": [
+        "export*"
+      ]
+    },
+    {
+      "key": "11.10c",
+      "reference": "21 CFR 11.10(c)",
+      "title": "Record protection and retention",
+      "requirement": "Protect records so they remain accurately and readily retrievable throughout the retention period.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "retention period*|retention schedule*|retention polic*|data retention|record retention|records retention",
+        "record*|data + retain*|retention|retriev* + year*|period|throughout"
+      ],
+      "partial_keywords": [
+        "archiv*"
+      ]
+    },
+    {
+      "key": "11.10d",
+      "reference": "21 CFR 11.10(d)",
+      "title": "Limited system access",
+      "requirement": "Limit system access to authorized individuals.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "unique* + user id*|userid*|user identifier*|username*|user name*|login id*|account id*|identit*",
+        "no shared account*|shared accounts are prohibited|shared accounts shall not|prohibit* shared|generic accounts|shared login*|one account per user",
+        "authori*ed + user*|individual*|personnel + only|restrict*|limit*"
+      ],
+      "partial_keywords": [
+        "authenticat*"
+      ]
+    },
+    {
+      "key": "11.10e",
+      "reference": "21 CFR 11.10(e)",
+      "title": "Audit trails",
+      "requirement": "Use secure, computer-generated, time-stamped audit trails for creation, modification, and deletion of records, without obscuring earlier entries.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "audit trail*|audit log*",
+        "record*|log* + change*|modif*|delet* + previous|original|old|prior + value*|entr*|data"
+      ]
+    },
+    {
+      "key": "11.10f",
+      "reference": "21 CFR 11.10(f)",
+      "title": "Operational sequencing checks",
+      "requirement": "Use operational system checks to enforce permitted sequencing of steps and events.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "workflow enforcement|enforced workflow|out of sequence|cannot proceed|operational check*|step sequencing",
+        "sequenc*|order|next step|proceed* + step*|workflow*|approv* + enforc*|until|before|cannot|must|shall"
+      ],
+      "partial_keywords": [
+        "workflow*"
+      ]
+    },
+    {
+      "key": "11.10g",
+      "reference": "21 CFR 11.10(g)",
+      "title": "Authority checks",
+      "requirement": "Use authority checks so only authorized individuals can sign, alter records, or perform an operation.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "authority check*|segregation of duties|separation of duties"
+      ]
+    },
+    {
+      "key": "11.50a",
+      "reference": "21 CFR 11.50(a)",
+      "title": "Signature manifestation",
+      "requirement": "Signed records show the signer's printed name, the date and time of signing, and the meaning of the signature.",
+      "applicability": "Applies when electronic signatures are used.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.50",
+      "match_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*|signature*|signer* + meaning|printed name|signer name|name of the signer|manifestation|reason for sign*"
+      ],
+      "partial_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*"
+      ]
+    },
+    {
+      "key": "11.70",
+      "reference": "21 CFR 11.70",
+      "title": "Signature/record linking",
+      "requirement": "Link signatures to their records so they cannot be removed, copied, or transferred.",
+      "applicability": "Applies when electronic signatures are used.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.70",
+      "match_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*|signature* + link*|bound|bind*|cannot be removed|cannot be copied|tamper*|permanent*"
+      ],
+      "partial_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*"
+      ]
+    },
+    {
+      "key": "11.100a",
+      "reference": "21 CFR 11.100(a)",
+      "title": "Unique electronic signatures",
+      "requirement": "Each electronic signature is unique to one individual and never reused or reassigned.",
+      "applicability": "Applies when electronic signatures are used.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-C/section-11.100",
+      "match_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*|signature*|user id* + unique*|reassign*|reus*|never shared"
+      ]
+    },
+    {
+      "key": "11.200a",
+      "reference": "21 CFR 11.200(a)",
+      "title": "Signature components",
+      "requirement": "Non-biometric electronic signatures use at least two distinct identification components, such as an ID code and password.",
+      "applicability": "Applies when electronic signatures are used.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-C/section-11.200",
+      "match_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*|signing|signature*|sign off|approv* + password*|re authenticat*|reauthenticat*|credential*|two component*|re enter*"
+      ],
+      "partial_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*"
+      ]
+    },
+    {
+      "key": "11.300d",
+      "reference": "21 CFR 11.300(d)",
+      "title": "Detect unauthorized credential use",
+      "requirement": "Prevent unauthorized use of passwords or ID codes and detect and urgently report attempts.",
+      "applicability": "Applies to electronic signatures based on ID codes and passwords.",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-C/section-11.300",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password",
+        "unauthori*ed + use|access|attempt* + detect*|report*|alert*"
+      ]
+    }
+  ]
+}

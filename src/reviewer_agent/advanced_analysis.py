@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from .cross_document import find_conflicts
 from .requirement_gap_models import (
     Artifact,
     ArtifactKind,
@@ -17,7 +18,6 @@ from .requirement_gap_models import (
     Evidence,
     ExtractedItem,
     FindingSeverity,
-    LogicRule,
     VersionChange,
     VersionComparison,
 )
@@ -26,27 +26,25 @@ EXPECTED_SECTIONS: dict[ArtifactKind, tuple[tuple[str, tuple[str, ...]], ...]] =
     ArtifactKind.BRD: (
         ("Purpose or objectives", ("purpose", "objective", "business goal", "why")),
         ("Scope", ("scope", "in scope", "out of scope")),
-        ("Stakeholders or users", ("stakeholder", "audience", "customer", "user")),
+        ("Stakeholders or users", ("stakeholder", "audience", "customer", "user", "member", "actor", "persona", "employee")),
         ("Business requirements", ("requirement", "business rule", "feature", "shall", "must")),
-        ("Assumptions or constraints", ("assumption", "constraint", "dependency", "limitation")),
+        ("Assumptions or constraints", ("assumption", "constraint", "dependenc", "limitation")),
     ),
     ArtifactKind.FSD: (
         ("Functional behavior", ("functional", "behavior", "shall", "must", "function")),
-        ("User interface", ("screen", "interface", "field", "button", "ui")),
-        ("Business rules", ("rule", "validation", "limit", "required", "optional")),
+        ("User interface", ("screen", "interface", "field", "button", "form", "page", "ui")),
+        ("Business rules", ("rule", "validat", "limit", "required", "optional")),
         ("Error handling", ("error", "invalid", "reject", "failure", "locked")),
-        ("External interfaces", ("api", "integration", "endpoint", "external interface")),
+        ("External interfaces", ("api", "integrat", "endpoint", "interface")),
     ),
     ArtifactKind.USER_STORIES: (
         ("User story statement", ("as a", "i want", "so that")),
         ("Acceptance criteria", ("acceptance criteria", "ac-", "given", "must", "cannot")),
     ),
     ArtifactKind.DESIGN: (
-        ("Screen or frame names", ("screen", "login", "frame", "page")),
-        ("Visible labels", ("email", "password", "button", "submit", "sign")),
-    ),
+            ),
     ArtifactKind.LOGIC_SHEET: (
-        ("Rule identifier", ("rule_id", "rule id")),
+        ("Rule identifier", ("rule_id", "rule id", "id")),
         ("Condition", ("condition", "when", "if")),
         ("Outcome", ("outcome", "then", "action", "result")),
     ),
@@ -87,8 +85,7 @@ def find_internal_contradictions(artifacts: list[Artifact]) -> list[CrossDocFind
 
     findings: list[CrossDocFinding] = []
     for artifact in artifacts:
-        findings.extend(_numeric_contradictions_in_text(artifact))
-        findings.extend(_polarity_contradictions(artifact))
+        findings.extend(find_conflicts([artifact]))
     return findings
 
 
@@ -98,19 +95,19 @@ def find_missing_sections(artifacts: list[Artifact]) -> list[CrossDocFinding]:
         expected = EXPECTED_SECTIONS.get(artifact.kind, ())
         haystack = _section_haystack(artifact)
         for section_name, keywords in expected:
-            if any(keyword in haystack for keyword in keywords):
+            if any(re.search(rf"(?<![a-z]){re.escape(keyword)}", haystack) for keyword in keywords):
                 continue
             findings.append(
                 CrossDocFinding(
                     category=CrossDocCategory.MISSING_SECTION,
                     severity=FindingSeverity.MEDIUM,
-                    title=f"{artifact.kind.label} is missing a {section_name.lower()} section",
+                    title=f"{artifact.kind.label} is missing {_article(section_name)} {section_name.lower()} section",
                     description=(
-                        f"{artifact.kind.label} '{artifact.filename}' has no {section_name.lower()} "
-                        f"section. Expected signals include: {', '.join(keywords)}."
+                        f"{artifact.kind.label} '{artifact.filename}' has no recognizable {section_name.lower()} "
+                        f"content. Expected signals include: {', '.join(keywords)}."
                     ),
                     recommendation=(
-                        f"Add a {section_name.lower()} section to this {artifact.kind.label}, "
+                        f"Add {_article(section_name)} {section_name.lower()} section to this {artifact.kind.label}, "
                         "or state explicitly that the section does not apply."
                     ),
                     evidence=[
@@ -136,8 +133,19 @@ def compare_versions(older: Artifact, newer: Artifact) -> VersionComparison:
     )
 
     used_newer: set[int] = set()
-    for old_item in older_items:
-        match_index = _best_version_match(old_item, newer_items, used_newer)
+    exact: dict[int, int] = {}
+    by_text: dict[str, list[int]] = {}
+    for index, new_item in enumerate(newer_items):
+        by_text.setdefault(_normalize(new_item.text), []).append(index)
+    for position, old_item in enumerate(older_items):
+        slots = by_text.get(_normalize(old_item.text))
+        if slots:
+            exact[position] = slots.pop(0)
+            used_newer.add(exact[position])
+    for position, old_item in enumerate(older_items):
+        match_index = exact.get(position)
+        if match_index is None:
+            match_index = _best_version_match(old_item, newer_items, used_newer)
         if match_index is None:
             comparison.removed.append(
                 VersionChange(
@@ -215,11 +223,15 @@ def _is_duplicate(left: str, right: str) -> bool:
         return False
     if left_norm == right_norm:
         return True
+    if re.findall(r"\d+", left_norm) != re.findall(r"\d+", right_norm):
+        return False
     left_tokens = set(left_norm.split())
     right_tokens = set(right_norm.split())
     if not left_tokens or not right_tokens:
         return False
     overlap = len(left_tokens & right_tokens) / len(left_tokens | right_tokens)
+    if ("not" in left_tokens) != ("not" in right_tokens):
+        return False
     return overlap >= 0.86 and abs(len(left_norm) - len(right_norm)) <= 24
 
 
@@ -227,6 +239,10 @@ def _best_version_match(old_item: ExtractedItem, newer_items: list[ExtractedItem
     best_index = None
     best_score = 0.0
     old_tokens = set(_normalize(old_item.text).split())
+    if old_item.item_kind == "requirement" and not re.fullmatch(r"R\d+|AC-?\d+", old_item.item_id):
+        for index, new_item in enumerate(newer_items):
+            if index not in used and new_item.item_id == old_item.item_id:
+                return index
     for index, new_item in enumerate(newer_items):
         if index in used:
             continue
@@ -244,69 +260,8 @@ def _best_version_match(old_item: ExtractedItem, newer_items: list[ExtractedItem
     return None
 
 
-_PASSWORD_RE = re.compile(
-    r"password.{0,48}?(?:at least|minimum(?: of)?)\s+(\d+)|(?:at least|minimum(?: of)?)\s+(\d+)\s*(?:characters|chars).{0,24}password",
-    re.IGNORECASE,
-)
-_LIMIT_RE = re.compile(r"daily(?:\s+transfer)?\s+limit.{0,24}?(\d+)", re.IGNORECASE)
-
-
-def _numeric_contradictions_in_text(artifact: Artifact) -> list[CrossDocFinding]:
-    findings: list[CrossDocFinding] = []
-    for label, pattern in (("minimum password length", _PASSWORD_RE), ("daily transfer limit", _LIMIT_RE)):
-        hits: list[tuple[str, str]] = []
-        for match in pattern.finditer(artifact.text):
-            value = next((group for group in match.groups() if group), None)
-            if value:
-                hits.append((value, _excerpt(artifact.text, match.start(), match.end())))
-        values = {value for value, _excerpt_text in hits}
-        if len(values) < 2:
-            continue
-        findings.append(
-            CrossDocFinding(
-                category=CrossDocCategory.CONFLICTING,
-                severity=FindingSeverity.HIGH,
-                title=f"Contradictory {label} in {artifact.filename}",
-                description=f"'{artifact.filename}' states more than one {label}: {', '.join(sorted(values))}.",
-                recommendation=f"Keep one {label} in this document.",
-                evidence=[
-                    Evidence(artifact.filename, artifact.kind.label, excerpt, label)
-                    for _value, excerpt in hits
-                ],
-            )
-        )
-    return findings
-
-
-def _polarity_contradictions(artifact: Artifact) -> list[CrossDocFinding]:
-    findings: list[CrossDocFinding] = []
-    sentences = [part.strip() for part in re.split(r"[\n.]+", artifact.text) if part.strip()]
-    required = [sentence for sentence in sentences if re.search(r"\bmust\b|\bshall\b|\brequired\b", sentence, re.I)]
-    forbidden = [sentence for sentence in sentences if re.search(r"\bmust not\b|\bshall not\b|\bcannot\b|\bmust never\b", sentence, re.I)]
-    for positive in required:
-        pos_tokens = set(_normalize(positive).split()) - {"must", "shall", "required", "the", "a"}
-        for negative in forbidden:
-            neg_tokens = set(_normalize(negative).split()) - {"must", "shall", "not", "cannot", "never", "the", "a"}
-            shared = pos_tokens & neg_tokens
-            if len(shared) < 2:
-                continue
-            findings.append(
-                CrossDocFinding(
-                    category=CrossDocCategory.CONFLICTING,
-                    severity=FindingSeverity.HIGH,
-                    title=f"Contradictory statements in {artifact.filename}",
-                    description=(
-                        f"'{artifact.filename}' both requires and forbids the same behavior: "
-                        f"\"{_short(positive)}\" versus \"{_short(negative)}\"."
-                    ),
-                    recommendation="Resolve the contradiction so the document states one rule.",
-                    evidence=[
-                        Evidence(artifact.filename, artifact.kind.label, positive, "required"),
-                        Evidence(artifact.filename, artifact.kind.label, negative, "forbidden"),
-                    ],
-                )
-            )
-    return findings
+def _article(name: str) -> str:
+    return "an" if name[:1].lower() in "aeiou" else "a"
 
 
 def _section_haystack(artifact: Artifact) -> str:
@@ -334,10 +289,6 @@ def _normalize(text: str) -> str:
 def _short(text: str, limit: int = 160) -> str:
     compact = re.sub(r"\s+", " ", text).strip()
     return compact if len(compact) <= limit else compact[: limit - 1].rstrip() + "…"
-
-
-def _excerpt(text: str, start: int, end: int) -> str:
-    return re.sub(r"\s+", " ", text[max(0, start - 40) : min(len(text), end + 40)]).strip()
 
 
 def _unique_findings(findings: list[CrossDocFinding]) -> list[CrossDocFinding]:

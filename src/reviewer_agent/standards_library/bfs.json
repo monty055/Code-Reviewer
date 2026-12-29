@@ -1,139 +1,22 @@
 {
   "domain_id": "bfs",
   "label": "BFS",
+  "id_prefix": "BFS",
   "frameworks": [
     {
       "framework_id": "pci-dss",
-      "name": "PCI DSS",
-      "version": "4.0.1",
       "selection": "applicable",
-      "default_selected": false,
-      "applicability": "Select when the product stores, processes, or transmits cardholder data or sensitive authentication data.",
-      "source_url": "https://www.pcisecuritystandards.org/document_library/",
-      "entries": [
-        {
-          "id": "BFS-PCI-3.5.1",
-          "framework": "PCI DSS",
-          "version": "4.0.1",
-          "reference": "Requirement 3.5.1",
-          "requirement": "A stored primary account number is made unreadable, for example by a strong one-way hash, truncation, an index token, or strong cryptography with key management.",
-          "applicability": "Applies where a primary account number is stored.",
-          "source_url": "https://www.pcisecuritystandards.org/document_library/",
-          "match_keywords": ["primary account", "card number", "pan", "truncat", "tokeniz", "encrypt"]
-        },
-        {
-          "id": "BFS-PCI-8.3.4",
-          "framework": "PCI DSS",
-          "version": "4.0.1",
-          "reference": "Requirement 8.3.4",
-          "requirement": "Invalid authentication attempts are limited, including lockout after no more than 10 attempts and a lockout of at least 30 minutes or until identity is confirmed.",
-          "applicability": "Applies to user and administrator authentication for in-scope systems.",
-          "source_url": "https://www.pcisecuritystandards.org/document_library/",
-          "match_keywords": ["failed login", "failed attempts", "lockout", "locked", "account is locked"]
-        },
-        {
-          "id": "BFS-PCI-8.3.6",
-          "framework": "PCI DSS",
-          "version": "4.0.1",
-          "reference": "Requirement 8.3.6",
-          "requirement": "Where a password or passphrase is an authentication factor, it meets the stated minimum length and includes both letters and numbers.",
-          "applicability": "Applies when passwords or passphrases are used as an authentication factor.",
-          "source_url": "https://www.pcisecuritystandards.org/document_library/",
-          "match_keywords": ["password", "passphrase"]
-        },
-        {
-          "id": "BFS-PCI-10.2.1",
-          "framework": "PCI DSS",
-          "version": "4.0.1",
-          "reference": "Requirement 10.2.1",
-          "requirement": "Audit logs are enabled and active for system components and cardholder data.",
-          "applicability": "Applies to in-scope system components.",
-          "source_url": "https://www.pcisecuritystandards.org/document_library/",
-          "match_keywords": ["audit log", "audit trail", "transaction log"]
-        },
-        {
-          "id": "BFS-PCI-6.4.1",
-          "framework": "PCI DSS",
-          "version": "4.0.1",
-          "reference": "Requirement 6.4.1",
-          "requirement": "Public-facing web applications are protected against known attacks, and new threats are addressed on an ongoing basis.",
-          "applicability": "Applies to public-facing web applications in scope.",
-          "source_url": "https://www.pcisecuritystandards.org/document_library/",
-          "match_keywords": ["web application", "owasp", "penetration", "vulnerability"]
-        }
-      ]
+      "default_selected": false
     },
     {
       "framework_id": "iso-27001",
-      "name": "ISO/IEC 27001",
-      "version": "2022",
       "selection": "core",
-      "default_selected": true,
-      "applicability": "Use when the organization is assessing information security management for the product.",
-      "source_url": "https://www.iso.org/standard/27001",
-      "entries": [
-        {
-          "id": "BFS-ISO27001-CL4-10",
-          "framework": "ISO/IEC 27001",
-          "version": "2022",
-          "reference": "Clauses 4 to 10",
-          "requirement": "An information security management system is established, implemented, maintained, and continually improved. A conformity claim does not exclude the requirements in Clauses 4 to 10.",
-          "applicability": "Applies when the organization claims or prepares an information security management system against this standard.",
-          "source_url": "https://webstore.iec.ch/en/publication/79694",
-          "match_keywords": ["information security", "isms", "security policy", "risk assessment"]
-        },
-        {
-          "id": "BFS-ISO27001-CIA",
-          "framework": "ISO/IEC 27001",
-          "version": "2022",
-          "reference": "ISO/IEC 27001:2022 overview of confidentiality, integrity, and availability",
-          "requirement": "Information the organization holds is protected for confidentiality, integrity, and availability.",
-          "applicability": "Applies to information handled by the product.",
-          "source_url": "https://www.iso.org/standard/27001",
-          "match_keywords": ["confidential", "integrity", "availability", "encrypt", "personal data"]
-        }
-      ]
+      "default_selected": true
     },
     {
       "framework_id": "rbi-dpsc",
-      "name": "RBI Digital Payment Security Controls",
-      "version": "2026",
       "selection": "applicable",
-      "default_selected": false,
-      "applicability": "Select for commercial banks offering digital payment products or services. Payments banks, small finance banks, and non-bank payment system operators have parallel RBI directions.",
-      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
-      "entries": [
-        {
-          "id": "BFS-RBI-2026-29",
-          "framework": "RBI Digital Payment Security Controls",
-          "version": "2026",
-          "reference": "Paragraph 29",
-          "requirement": "Security objectives, including protection of customer information, are defined across requirements, design, development, testing, implementation, monitoring, and decommissioning of digital payment applications.",
-          "applicability": "Applies to commercial-bank digital payment products and services.",
-          "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
-          "match_keywords": ["security objective", "customer information", "customer data", "secure by design"]
-        },
-        {
-          "id": "BFS-RBI-2026-40",
-          "framework": "RBI Digital Payment Security Controls",
-          "version": "2026",
-          "reference": "Paragraph 40",
-          "requirement": "Customer information such as account numbers or card numbers is redacted or masked when sent by SMS or email.",
-          "applicability": "Applies when customer information is sent by SMS or email.",
-          "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
-          "match_keywords": ["mask", "redact", "sms", "email"]
-        },
-        {
-          "id": "BFS-RBI-2026-41",
-          "framework": "RBI Digital Payment Security Controls",
-          "version": "2026",
-          "reference": "Paragraph 41",
-          "requirement": "Except where the directions permit a relaxation, electronic payments and fund transfers use multi-factor authentication, and at least one factor is dynamic or not reusable.",
-          "applicability": "Applies to electronic payments and fund transfers through digital payment applications.",
-          "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
-          "match_keywords": ["multi-factor", "multifactor", "one-time password", "otp", "two-factor"]
-        }
-      ]
+      "default_selected": false
     }
   ]
 }

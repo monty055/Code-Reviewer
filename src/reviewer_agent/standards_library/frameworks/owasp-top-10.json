@@ -1,0 +1,165 @@
+{
+  "framework_id": "owasp-top-10",
+  "id_prefix": "OWASP",
+  "name": "OWASP Top 10",
+  "version": "2025",
+  "applicability": "Use as an application-security awareness checklist for web applications.",
+  "source_url": "https://top10.owasp.org/2025/",
+  "entries": [
+    {
+      "key": "A01",
+      "reference": "A01:2025 Broken Access Control",
+      "title": "Broken Access Control",
+      "requirement": "Enforce access control on the server, deny by default, and enforce record ownership.",
+      "source_url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "object level authori*|record level access|row level security|data level access|field level access|idor|bola|record ownership|data segregation|tenant isolation",
+        "only + own|their own + data|record*|account*|order*|profile*|claim*|polic*|information",
+        "restrict* + access + data|record*|information|field*",
+        "deny by default|default deny"
+      ],
+      "partial_keywords": [
+        "permissions|unauthori*ed"
+      ]
+    },
+    {
+      "key": "A02",
+      "reference": "A02:2025 Security Misconfiguration",
+      "title": "Security Misconfiguration",
+      "requirement": "Use a repeatable hardening process, remove unused features, and send security headers to clients.",
+      "source_url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/",
+      "match_keywords": [
+        "security hardening|hardened|hardening|secure configuration*|security baseline*|cis benchmark*|security header*|content security policy|misconfiguration*|default credential*|default password*",
+        "disabl*|remov* + unused|unnecessary|default + feature*|service*|port*|account*|component*"
+      ],
+      "partial_keywords": [
+        "configuration management"
+      ]
+    },
+    {
+      "key": "A03",
+      "reference": "A03:2025 Software Supply Chain Failures",
+      "title": "Software Supply Chain Failures",
+      "requirement": "Inventory dependencies (for example with an SBOM), monitor them for known vulnerabilities, and patch them.",
+      "source_url": "https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/",
+      "match_keywords": [
+        "sbom|software bill of materials|software composition analysis|dependency scanning|dependency check|dependabot|supply chain security|patch management|vulnerability management",
+        "dependenc*|librar*|third party component*|open source + vulnerab*|scan*|patch*|cve*|updat*"
+      ],
+      "partial_keywords": [
+        "patching|third party librar*"
+      ]
+    },
+    {
+      "key": "A04",
+      "reference": "A04:2025 Cryptographic Failures",
+      "title": "Cryptographic Failures",
+      "requirement": "Encrypt sensitive data at rest and in transit using TLS 1.2 or later, with sound key management.",
+      "source_url": "https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/",
+      "match_keywords": [
+        "encrypt*|cryptograph*|aes 128|aes 256|aes128|aes256|aes|tls|hsm|key management service|kms",
+        "data at rest|data in transit + protect*|secur*",
+        "key management|key rotation"
+      ],
+      "partial_keywords": [
+        "sensitive data"
+      ]
+    },
+    {
+      "key": "A05",
+      "reference": "A05:2025 Injection",
+      "title": "Injection",
+      "requirement": "Keep data separate from commands and queries, preferably with parameterized interfaces, supported by server-side input validation.",
+      "source_url": "https://top10.owasp.org/2025/A05_2025-Injection/",
+      "match_keywords": [
+        "sql injection|injection attack*|command injection|prevent* injection|parameteri*ed quer*|parameteri*ed|prepared statement*|input saniti*|saniti*e* input|saniti*e* user input|output encoding|cross site scripting|xss",
+        "input validation|server side validation",
+        "validat*|saniti* + user input*|all input*|input data|untrusted input*|inputs"
+      ],
+      "partial_keywords": [
+        "saniti*"
+      ]
+    },
+    {
+      "key": "A06",
+      "reference": "A06:2025 Insecure Design",
+      "title": "Insecure Design",
+      "requirement": "Use threat modeling for critical flows and validate them against misuse cases and business limits.",
+      "source_url": "https://top10.owasp.org/2025/A06_2025-Insecure_Design/",
+      "match_keywords": [
+        "threat model*|secure design|secure by design|security by design|misuse case*|abuse case*|secure sdlc|secure development lifecycle|secure development life cycle|business logic abuse",
+        "rate limit*|plausibility check*"
+      ],
+      "partial_keywords": [
+        "security requirements"
+      ]
+    },
+    {
+      "key": "A07",
+      "reference": "A07:2025 Authentication Failures",
+      "title": "Authentication Failures",
+      "requirement": "Use multi-factor authentication where possible, reject weak or breached passwords, and limit failed logins.",
+      "source_url": "https://top10.owasp.org/2025/A07_2025-Authentication_Failures/",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*",
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password",
+        "weak password*|breached password*|common password*|compromised password*|account enumeration|password policy"
+      ],
+      "partial_keywords": [
+        "one time password|one time passcode|one time code|otp|totp",
+        "authenticat*"
+      ]
+    },
+    {
+      "key": "A08",
+      "reference": "A08:2025 Software or Data Integrity Failures",
+      "title": "Software or Data Integrity Failures",
+      "requirement": "Verify software and data with digital signatures or similar integrity checks, and review code and configuration changes.",
+      "source_url": "https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/",
+      "match_keywords": [
+        "digital signature*|digitally signed|code signing|signed artifact*|signed package*|signed update*|integrity check*|checksum*|hmac|subresource integrity|insecure deseriali*|tamper detection|code review*|webhook signature*",
+        "verif*|validat* + signature*|integrity"
+      ],
+      "partial_keywords": [
+        "data integrity"
+      ]
+    },
+    {
+      "key": "A09",
+      "reference": "A09:2025 Security Logging and Alerting Failures",
+      "title": "Security Logging and Alerting Failures",
+      "requirement": "Log login, access-control, and validation failures with user context, protect audit trails, and alert on suspicious behavior.",
+      "source_url": "https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/",
+      "match_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*",
+        "logs + produc*|stor*|retain*|protect*|analy*|review*|centrali*",
+        "log|logs|logged|logging|record* + security event*|failed login*|access attempt*|login attempt*|user activit*|admin* action*|every change|all changes",
+        "siem|security alert*|security monitoring|intrusion detection"
+      ],
+      "partial_keywords": [
+        "logging|alerting"
+      ]
+    },
+    {
+      "key": "A10",
+      "reference": "A10:2025 Mishandling of Exceptional Conditions",
+      "title": "Mishandling of Exceptional Conditions",
+      "requirement": "Handle errors where they occur, provide a global exception handler, roll back failed transactions, and fail closed.",
+      "source_url": "https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/",
+      "match_keywords": [
+        "exception handling|exception handler|global error handl*|fail closed|fail secure*|fail safe|graceful degradation|error handling",
+        "roll back|rollback*|rolled back + transaction*|error*|fail*"
+      ],
+      "partial_keywords": [
+        "error message*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "framework_id": "alcoa-plus",
+  "id_prefix": "ALCOA",
+  "name": "ALCOA+",
+  "version": "MHRA GxP data integrity guidance, March 2018",
+  "applicability": "Use as a data-integrity checklist for GxP records. MHRA states that the added attributes are part of the same expectation as ALCOA.",
+  "source_url": "https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity",
+  "entries": [
+    {
+      "key": "ATTRIBUTABLE",
+      "reference": "Section 6.1, Attributable",
+      "title": "Attributable",
+      "requirement": "Data can be attributed to the person who generated it.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "attribut*",
+        "unique* + user id*|userid*|user identifier*|username*|user name*|login id*|account id*|identit*",
+        "no shared account*|shared accounts are prohibited|shared accounts shall not|prohibit* shared|generic accounts|shared login*|one account per user",
+        "record*|captur*|log*|stor* + who|user id|user identity|operator*|performed by|entered by|created by"
+      ],
+      "partial_keywords": [
+        "audit trail*"
+      ]
+    },
+    {
+      "key": "LEGIBLE",
+      "reference": "Section 6.1, Legible",
+      "title": "Legible",
+      "requirement": "Data is legible and permanent.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "legib*|human readable|indelible",
+        "record*|data + readable|permanent format|immutable"
+      ],
+      "partial_keywords": [
+        "readab*"
+      ]
+    },
+    {
+      "key": "CONTEMPORANEOUS",
+      "reference": "Section 6.1, Contemporaneous",
+      "title": "Contemporaneous",
+      "requirement": "Data is recorded at the time the activity is performed.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "contemporaneous*|real time capture|real time recording|point of capture|time of performance",
+        "automatic* timestamp*|system generated timestamp*|system timestamp*",
+        "record*|captur*|enter* + at the time|real time|immediately|when performed|as it occurs"
+      ],
+      "partial_keywords": [
+        "timestamp*|time stamp*"
+      ]
+    },
+    {
+      "key": "ORIGINAL",
+      "reference": "Section 6.1, Original",
+      "title": "Original",
+      "requirement": "The original record, or a certified true copy, is kept.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "original record*|original data|original value*|original entr*|true cop*|certified cop*|raw data|source data|first capture"
+      ],
+      "partial_keywords": [
+        "source document*"
+      ]
+    },
+    {
+      "key": "ACCURATE",
+      "reference": "Section 6.1, Accurate",
+      "title": "Accurate",
+      "requirement": "Data is accurate.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "data accuracy|accuracy check*|accurate record*|range check*|second person verification|four eyes|dual verification",
+        "data|record*|entr*|value* + accura*|range|plausib*|double entr*|verif*"
+      ],
+      "partial_keywords": [
+        "accura*"
+      ]
+    },
+    {
+      "key": "COMPLETE",
+      "reference": "Section 6.1, Complete",
+      "title": "Complete",
+      "requirement": "Data is whole, a complete set.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "data completeness|completeness check*|complete record*|complete set|complete data",
+        "record*|data|metadata + completeness|complete set|all results|including metadata|with metadata|with their metadata"
+      ],
+      "partial_keywords": [
+        "mandatory field*|required field*"
+      ]
+    },
+    {
+      "key": "CONSISTENT",
+      "reference": "Section 6.1, Consistent",
+      "title": "Consistent",
+      "requirement": "Data is self-consistent.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "data consisten*|consistency check*|self consistent|chronolog*|consistent format*",
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "synchroni* + clock*|time source*",
+        "clock synchroni*|time synchroni*|ntp|network time protocol|synchroni*ed clock*|synchroni* clocks|time server",
+        "data|record*|timestamp*|date format* + consistent|consistency|synchroni*"
+      ]
+    },
+    {
+      "key": "ENDURING",
+      "reference": "Section 6.1, Enduring",
+      "title": "Enduring",
+      "requirement": "Data lasts throughout the data life cycle.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "enduring|durable|durability|long term storage|long term retention|worm|write once",
+        "retention period*|retention schedule*|retention polic*|data retention|record retention|records retention",
+        "backup*|back up*|backed up + data*|database*|daily|weekly|nightly|hourly|incremental|full|restor*|recover*|test*|schedul*|retain*|retention|offsite|off site|system|record*",
+        "disaster recovery|rpo|rto|recovery point objective|recovery time objective",
+        "record*|data + retain*|preserv*|archiv* + year*|lifecycle|life cycle|period"
+      ]
+    },
+    {
+      "key": "AVAILABLE",
+      "reference": "Section 6.1, Available",
+      "title": "Available",
+      "requirement": "Data is readily available for review or inspection throughout the life cycle.",
+      "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
+      "match_keywords": [
+        "retrievab*|readily available|readily retrievable",
+        "record*|data|audit trail* + availab*|accessib*|retriev* + review*|inspection*|inspector*|audit*|retention|throughout|lifecycle|life cycle"
+      ]
+    }
+  ]
+}

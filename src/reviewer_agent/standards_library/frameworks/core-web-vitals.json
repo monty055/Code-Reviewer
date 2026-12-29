@@ -1,0 +1,73 @@
+{
+  "framework_id": "core-web-vitals",
+  "id_prefix": "CWV",
+  "name": "Core Web Vitals",
+  "version": "current web.dev guidance",
+  "applicability": "Use when assessing real-user loading, responsiveness, and visual stability of web pages.",
+  "source_url": "https://web.dev/articles/vitals",
+  "entries": [
+    {
+      "key": "LCP",
+      "reference": "Largest Contentful Paint",
+      "title": "Largest Contentful Paint",
+      "requirement": "Largest Contentful Paint occurs within 2.5 seconds. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+      "source_url": "https://web.dev/articles/lcp",
+      "match_keywords": [
+        "largest contentful paint|lcp"
+      ],
+      "partial_keywords": [
+        "page load time|core web vitals"
+      ],
+      "threshold": {
+        "label": "2.5 seconds or less",
+        "kind": "duration",
+        "op": "max",
+        "value": 2.5,
+        "required": true,
+        "near": "lcp|largest contentful paint"
+      }
+    },
+    {
+      "key": "INP",
+      "reference": "Interaction to Next Paint",
+      "title": "Interaction to Next Paint",
+      "requirement": "Interaction to Next Paint is 200 milliseconds or less. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+      "source_url": "https://web.dev/articles/inp",
+      "match_keywords": [
+        "interaction to next paint|inp"
+      ],
+      "partial_keywords": [
+        "core web vitals"
+      ],
+      "threshold": {
+        "label": "200 milliseconds or less",
+        "kind": "duration",
+        "op": "max",
+        "value": 0.2,
+        "required": true,
+        "near": "inp|interaction to next paint"
+      }
+    },
+    {
+      "key": "CLS",
+      "reference": "Cumulative Layout Shift",
+      "title": "Cumulative Layout Shift",
+      "requirement": "Cumulative Layout Shift is 0.1 or less. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+      "source_url": "https://web.dev/articles/cls",
+      "match_keywords": [
+        "cumulative layout shift|cls"
+      ],
+      "partial_keywords": [
+        "layout shift*|core web vitals"
+      ],
+      "threshold": {
+        "label": "0.1 or less",
+        "kind": "number",
+        "op": "max",
+        "value": 0.1,
+        "required": true,
+        "near": "cls|cumulative layout shift"
+      }
+    }
+  ]
+}

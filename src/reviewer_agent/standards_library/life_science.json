@@ -1,200 +1,27 @@
 {
   "domain_id": "life_science",
   "label": "Life Science",
+  "id_prefix": "LS",
   "frameworks": [
     {
       "framework_id": "gamp-5",
-      "name": "GAMP 5",
-      "version": "Second Edition",
       "selection": "core",
-      "default_selected": true,
-      "applicability": "Use as industry guidance for GxP computerized systems. This is not a regulation.",
-      "source_url": "https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition",
-      "entries": [
-        {
-          "id": "LS-GAMP5-S3",
-          "framework": "GAMP 5",
-          "version": "Second Edition",
-          "reference": "Section 3, Life Cycle Approach",
-          "requirement": "The computerized system is managed with a life-cycle approach from concept through retirement.",
-          "applicability": "Applies to GxP computerized systems in scope of the guide.",
-          "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
-          "match_keywords": ["life cycle", "lifecycle", "validation", "retirement"]
-        },
-        {
-          "id": "LS-GAMP5-S5",
-          "framework": "GAMP 5",
-          "version": "Second Edition",
-          "reference": "Section 5, Quality Risk Management",
-          "requirement": "Quality risk management is used to decide the extent of controls for the computerized system.",
-          "applicability": "Applies when planning controls for a GxP computerized system.",
-          "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
-          "match_keywords": ["risk management", "risk assessment", "quality risk"]
-        },
-        {
-          "id": "LS-GAMP5-D1",
-          "framework": "GAMP 5",
-          "version": "Second Edition",
-          "reference": "Appendix D1, Specifying Requirements",
-          "requirement": "User requirements for the computerized system are specified so they can be verified.",
-          "applicability": "Applies when specifying a GxP computerized system.",
-          "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
-          "match_keywords": ["user requirement", "requirements specification", "urs"]
-        }
-      ]
+      "default_selected": true
     },
     {
       "framework_id": "cfr-part-11",
-      "name": "21 CFR Part 11",
-      "version": "current eCFR",
       "selection": "applicable",
-      "default_selected": false,
-      "applicability": "Select when electronic records or electronic signatures are used in place of paper records or handwritten signatures under FDA record requirements.",
-      "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11",
-      "entries": [
-        {
-          "id": "LS-CFR11-11.10a",
-          "framework": "21 CFR Part 11",
-          "version": "current eCFR",
-          "reference": "21 CFR 11.10(a)",
-          "requirement": "Closed systems are validated for accuracy, reliability, consistent intended performance, and the ability to detect invalid or altered records.",
-          "applicability": "Applies to closed systems that create, modify, maintain, or transmit electronic records under this part.",
-          "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
-          "match_keywords": ["validat", "altered record", "intended performance"]
-        },
-        {
-          "id": "LS-CFR11-11.10d",
-          "framework": "21 CFR Part 11",
-          "version": "current eCFR",
-          "reference": "21 CFR 11.10(d)",
-          "requirement": "System access is limited to authorized individuals.",
-          "applicability": "Applies to closed systems under this part.",
-          "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
-          "match_keywords": ["authorized", "access control", "authentication", "login"]
-        },
-        {
-          "id": "LS-CFR11-11.10e",
-          "framework": "21 CFR Part 11",
-          "version": "current eCFR",
-          "reference": "21 CFR 11.10(e)",
-          "requirement": "Secure, computer-generated, time-stamped audit trails record operator entries and actions that create, modify, or delete electronic records, and later changes do not hide earlier recorded information.",
-          "applicability": "Applies to closed systems under this part.",
-          "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
-          "match_keywords": ["audit trail", "time-stamped", "timestamp"]
-        },
-        {
-          "id": "LS-CFR11-11.10g",
-          "framework": "21 CFR Part 11",
-          "version": "current eCFR",
-          "reference": "21 CFR 11.10(g)",
-          "requirement": "Authority checks ensure that only authorized individuals can use the system, sign a record, alter a record, or perform the operation.",
-          "applicability": "Applies to closed systems under this part.",
-          "source_url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10",
-          "match_keywords": ["authority", "authorized", "electronic signature", "permission"]
-        }
-      ]
+      "default_selected": false
     },
     {
       "framework_id": "eu-gmp-annex-11",
-      "name": "EU GMP Annex 11",
-      "version": "Revision 1 (January 2011)",
       "selection": "applicable",
-      "default_selected": false,
-      "applicability": "Select for computerized systems used in EU GMP-regulated activities. A later revision has been consulted; the in-force text used here is revision 1.",
-      "source_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
-      "entries": [
-        {
-          "id": "LS-ANNEX11-1",
-          "framework": "EU GMP Annex 11",
-          "version": "Revision 1 (January 2011)",
-          "reference": "Section 1, Risk Management",
-          "requirement": "Risk management covering patient safety, data integrity, and product quality is applied through the computerized-system life cycle, and the extent of validation is based on a documented risk assessment.",
-          "applicability": "Applies to computerized systems used in GMP-regulated activities.",
-          "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
-          "match_keywords": ["risk management", "risk assessment", "data integrity", "patient safety"]
-        },
-        {
-          "id": "LS-ANNEX11-4.4",
-          "framework": "EU GMP Annex 11",
-          "version": "Revision 1 (January 2011)",
-          "reference": "Section 4.4",
-          "requirement": "User requirements describe the required functions, are based on documented risk assessment and GMP impact, and remain traceable through the life cycle.",
-          "applicability": "Applies during validation of a computerized system used in GMP activities.",
-          "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
-          "match_keywords": ["user requirement", "urs", "traceab"]
-        },
-        {
-          "id": "LS-ANNEX11-9",
-          "framework": "EU GMP Annex 11",
-          "version": "Revision 1 (January 2011)",
-          "reference": "Section 9, Audit Trails",
-          "requirement": "Based on risk, the system records GMP-relevant changes and deletions. The reason for a change or deletion is documented, and audit trails are available, readable, and regularly reviewed.",
-          "applicability": "Applies where GMP-relevant data can be changed or deleted.",
-          "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
-          "match_keywords": ["audit trail", "reason for change"]
-        },
-        {
-          "id": "LS-ANNEX11-12.1",
-          "framework": "EU GMP Annex 11",
-          "version": "Revision 1 (January 2011)",
-          "reference": "Section 12.1",
-          "requirement": "Physical or logical controls restrict computerized-system access to authorized persons.",
-          "applicability": "Applies to computerized systems used in GMP-regulated activities.",
-          "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
-          "match_keywords": ["authorized", "access control", "password", "authentication"]
-        }
-      ]
+      "default_selected": false
     },
     {
       "framework_id": "alcoa-plus",
-      "name": "ALCOA+",
-      "version": "MHRA GxP data integrity guidance, March 2018",
       "selection": "core",
-      "default_selected": true,
-      "applicability": "Use as a data-integrity checklist for GxP records. MHRA states that the added attributes are part of the same expectation as ALCOA.",
-      "source_url": "https://www.gov.uk/government/publications/guidance-on-gxp-data-integrity",
-      "entries": [
-        {
-          "id": "LS-ALCOA-ATTRIBUTABLE",
-          "framework": "ALCOA+",
-          "version": "MHRA GxP data integrity guidance, March 2018",
-          "reference": "Section 6.1, Attributable",
-          "requirement": "Data can be attributed to the person who generated it.",
-          "applicability": "Applies to GxP data and records.",
-          "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
-          "match_keywords": ["attributable", "who generated", "user id", "audit trail"]
-        },
-        {
-          "id": "LS-ALCOA-CONTEMPORANEOUS",
-          "framework": "ALCOA+",
-          "version": "MHRA GxP data integrity guidance, March 2018",
-          "reference": "Section 6.1, Contemporaneous",
-          "requirement": "Data is recorded at the time the activity occurs.",
-          "applicability": "Applies to GxP data and records.",
-          "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
-          "match_keywords": ["contemporaneous", "at the time", "timestamp", "real time"]
-        },
-        {
-          "id": "LS-ALCOA-ORIGINAL",
-          "framework": "ALCOA+",
-          "version": "MHRA GxP data integrity guidance, March 2018",
-          "reference": "Section 6.1, Original",
-          "requirement": "The original record, or a certified true copy, is retained.",
-          "applicability": "Applies to GxP data and records.",
-          "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
-          "match_keywords": ["original record", "true copy", "source data"]
-        },
-        {
-          "id": "LS-ALCOA-PLUS",
-          "framework": "ALCOA+",
-          "version": "MHRA GxP data integrity guidance, March 2018",
-          "reference": "Section 3.10 and section 6.1",
-          "requirement": "Data governance keeps records complete, consistent, enduring, and available through the data life cycle.",
-          "applicability": "Applies to GxP data throughout its life cycle.",
-          "source_url": "https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf",
-          "match_keywords": ["complete", "consistent", "enduring", "available", "retention", "archive"]
-        }
-      ]
+      "default_selected": true
     }
   ]
 }

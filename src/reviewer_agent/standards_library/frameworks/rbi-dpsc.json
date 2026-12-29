@@ -1,0 +1,195 @@
+{
+  "framework_id": "rbi-dpsc",
+  "id_prefix": "RBI",
+  "name": "RBI Digital Payment Security Controls",
+  "version": "2026 (updated 1 October 2026)",
+  "applicability": "Select for commercial banks offering digital payment products or services. Payments banks, small finance banks, and non-bank payment system operators have parallel RBI directions.",
+  "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13642",
+  "entries": [
+    {
+      "key": "2026-20",
+      "reference": "Paragraph 20",
+      "title": "Backup recovery testing",
+      "requirement": "Test recovery of backed-up data and applications for digital products at least half-yearly, without loss of transactions or audit trails.",
+      "match_keywords": [
+        "backup*|back up*|backed up|disaster recovery|recovery + test*|drill*|restor*"
+      ],
+      "partial_keywords": [
+        "backup*|disaster recovery"
+      ]
+    },
+    {
+      "key": "2026-22",
+      "reference": "Paragraph 22",
+      "title": "No sensitive data in client-side storage",
+      "requirement": "Web applications must not store sensitive information in HTML hidden fields, cookies, or other client-side storage.",
+      "match_keywords": [
+        "cookie*|hidden field*|local storage|localstorage|session storage|client side|browser storage + not|never|no|avoid*|prohibit*|without"
+      ],
+      "partial_keywords": [
+        "client side storage"
+      ]
+    },
+    {
+      "key": "2026-23",
+      "reference": "Paragraph 23",
+      "title": "WAF and DDoS mitigation",
+      "requirement": "Implement a web application firewall and DDoS mitigation for internet-facing digital payment services.",
+      "match_keywords": [
+        "web application firewall|waf|waap|web application and api protection",
+        "ddos|denial of service"
+      ],
+      "partial_keywords": [
+        "firewall"
+      ]
+    },
+    {
+      "key": "2026-26",
+      "reference": "Paragraph 26",
+      "title": "Logging and monitoring",
+      "requirement": "Mobile and internet banking applications log and monitor user activity and security changes to identify anomalous behavior and transactions.",
+      "match_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*",
+        "logs + produc*|stor*|retain*|protect*|analy*|review*|centrali*",
+        "log|logs|logged|logging|record* + security event*|failed login*|access attempt*|login attempt*|user activit*|admin* action*|every change|all changes",
+        "anomal* detection|anomalous|fraud monitoring|transaction monitoring|security monitoring|siem"
+      ],
+      "partial_keywords": [
+        "monitoring"
+      ]
+    },
+    {
+      "key": "2026-32-1",
+      "reference": "Paragraph 32(1)",
+      "title": "Vulnerability assessment and penetration testing",
+      "requirement": "Run vulnerability assessment at least half-yearly and penetration testing at least annually, and for new applications or major changes.",
+      "match_keywords": [
+        "vulnerability assessment*|penetration test*|pen test*|vapt|va pt"
+      ],
+      "partial_keywords": [
+        "security testing"
+      ]
+    },
+    {
+      "key": "2026-40",
+      "reference": "Paragraph 40",
+      "title": "Mask customer data in SMS and email",
+      "requirement": "Redact or mask account numbers, card numbers, and other sensitive customer information sent by SMS or email, including attachments.",
+      "match_keywords": [
+        "mask*|redact* + sms|email*|e mail*|notification*|message*|attachment*"
+      ],
+      "partial_keywords": [
+        "mask*|redact*"
+      ]
+    },
+    {
+      "key": "2026-41",
+      "reference": "Paragraph 41",
+      "title": "MFA with a dynamic factor",
+      "requirement": "Use multi-factor authentication for electronic payments and fund transfers unless a relaxation applies, with at least one dynamic or non-replicable factor.",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*",
+        "one time password|one time passcode|one time code|otp|totp|biometric* + payment*|transfer*|transaction*|withdraw*"
+      ],
+      "partial_keywords": [
+        "one time password|one time passcode|one time code|otp|totp"
+      ]
+    },
+    {
+      "key": "2026-46",
+      "reference": "Paragraph 46",
+      "title": "MFA and alerts for sensitive changes",
+      "requirement": "Apply multi-factor authentication and alerts (such as SMS or email) to payments, beneficiary changes, account-detail changes, and transfer-limit changes.",
+      "match_keywords": [
+        "alert*|notif*|sms|email* + beneficiar*|payee*|limit*|account detail*|profile change*|transaction*|transfer*|payment*|debit*"
+      ],
+      "partial_keywords": [
+        "alert*"
+      ]
+    },
+    {
+      "key": "2026-50",
+      "reference": "Paragraph 50",
+      "title": "Maximum failed login attempts",
+      "requirement": "Define the maximum number of failed login or authentication attempts after which access is blocked.",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password"
+      ],
+      "threshold": {
+        "label": "a defined maximum number of attempts",
+        "kind": "attempts",
+        "op": "present",
+        "value": 0,
+        "required": true
+      }
+    },
+    {
+      "key": "2026-57",
+      "reference": "Paragraph 57",
+      "title": "Transaction reconciliation",
+      "requirement": "Reconcile digital payment transactions with all stakeholders in real time or near real time, no later than 24 hours after receiving settlement files.",
+      "match_keywords": [
+        "reconcil* + transaction*|payment*|settlement*|transfer*|daily|real time|hour*"
+      ],
+      "partial_keywords": [
+        "reconcil*"
+      ],
+      "threshold": {
+        "label": "within 24 hours",
+        "kind": "duration",
+        "op": "max",
+        "value": 86400,
+        "required": false
+      }
+    },
+    {
+      "key": "2026-59",
+      "reference": "Paragraph 59",
+      "title": "In-app grievance redressal",
+      "requirement": "Provide a section in the application explaining how to lodge grievances, an option to register one, and defined dispute-handling timelines.",
+      "match_keywords": [
+        "grievance*|complaint*|complaints handling|dispute resolution|redress*"
+      ],
+      "partial_keywords": [
+        "customer support|help desk"
+      ]
+    },
+    {
+      "key": "2026-66",
+      "reference": "Paragraph 66",
+      "title": "Report a fraudulent transaction",
+      "requirement": "Let authenticated customers mark a transaction as fraudulent in mobile and internet banking for immediate notification to the bank.",
+      "match_keywords": [
+        "fraud*|unauthori*ed transaction*|suspicious transaction* + report*|mark*|flag*|dispute*|raise*"
+      ],
+      "partial_keywords": [
+        "dispute*"
+      ]
+    },
+    {
+      "key": "2026-67-4",
+      "reference": "Paragraph 67(4)",
+      "title": "Internet banking inactivity timeout",
+      "requirement": "Automatically terminate an internet banking session after a fixed period of inactivity.",
+      "applicability": "Applies to internet banking.",
+      "match_keywords": [
+        "session timeout|idle timeout|inactivity timeout|session time out|idle time out|auto logout|automatic logout|auto logoff",
+        "inactiv*|idle + logout|log out|logged out|sign out|signed out|terminat*|expir*|timeout|end|ends|ended|re authenticat*|reauthenticat*"
+      ]
+    },
+    {
+      "key": "2026-68-6",
+      "reference": "Paragraph 68(6)",
+      "title": "Mobile device binding",
+      "requirement": "Bind the mobile application to the device using a combination of hardware, software, and service information.",
+      "applicability": "Applies to mobile banking and mobile payment applications.",
+      "match_keywords": [
+        "bind*|bound + device*",
+        "device binding|sim binding|bind* device|device registration|bound to the device|device bound"
+      ]
+    }
+  ]
+}

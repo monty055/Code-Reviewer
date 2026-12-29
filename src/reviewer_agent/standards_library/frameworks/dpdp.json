@@ -1,0 +1,153 @@
+{
+  "framework_id": "dpdp",
+  "id_prefix": "DPDP",
+  "name": "Digital Personal Data Protection Act",
+  "version": "2023",
+  "applicability": "Select when the product processes digital personal data of individuals in India, or processes such data outside India while offering goods or services to people in India. Commencement dates are set by notification.",
+  "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+  "entries": [
+    {
+      "key": "S5-1",
+      "reference": "Section 5(1)",
+      "title": "Notice before consent",
+      "requirement": "With or before a consent request, give notice of the personal data, the purpose, how to exercise rights, and how to complain to the Board.",
+      "match_keywords": [
+        "notice + consent|personal data|purpose",
+        "privacy notice|consent notice|privacy policy|notice of processing|data protection notice"
+      ],
+      "partial_keywords": [
+        "purpose of processing"
+      ]
+    },
+    {
+      "key": "S6-1",
+      "reference": "Section 6(1)",
+      "title": "Valid consent",
+      "requirement": "Consent is free, specific, informed, unconditional, and unambiguous, given by clear affirmative action and limited to the data needed.",
+      "match_keywords": [
+        "consent + obtain*|captur*|collect*|give*|given|provid*|explicit|affirmative|opt in|checkbox|specific|informed|record*"
+      ],
+      "partial_keywords": [
+        "consent"
+      ]
+    },
+    {
+      "key": "S6-4",
+      "reference": "Section 6(4)",
+      "title": "Withdrawal of consent",
+      "requirement": "Users can withdraw consent at any time, as easily as they gave it.",
+      "match_keywords": [
+        "withdraw*|revok*|revoke|opt out|retract* + consent"
+      ],
+      "partial_keywords": [
+        "opt out|unsubscribe"
+      ]
+    },
+    {
+      "key": "S6-10",
+      "reference": "Section 6(10)",
+      "title": "Proof of consent",
+      "requirement": "Be able to prove that notice was given and consent was obtained.",
+      "match_keywords": [
+        "consent + prov*|record*|log*|stor*|audit*|proof|evidence|history|ledger|timestamp*|retain*"
+      ],
+      "partial_keywords": [
+        "consent management"
+      ]
+    },
+    {
+      "key": "S8-5",
+      "reference": "Section 8(5)",
+      "title": "Security safeguards",
+      "requirement": "Protect personal data with reasonable security safeguards to prevent a personal data breach.",
+      "match_keywords": [
+        "personal data|personal information|pii|customer data|user data + encrypt*|protect*|secur*|safeguard*|mask*|tokeni*|access control",
+        "security safeguards|data breach prevention"
+      ],
+      "partial_keywords": [
+        "encrypt*|cryptograph*|aes 128|aes 256|aes128|aes256|aes|tls|hsm|key management service|kms"
+      ]
+    },
+    {
+      "key": "S8-6",
+      "reference": "Section 8(6)",
+      "title": "Breach notification",
+      "requirement": "Notify the Data Protection Board and each affected Data Principal of a personal data breach.",
+      "match_keywords": [
+        "breach* + notif*|intimat*|inform*|report*|alert*"
+      ],
+      "partial_keywords": [
+        "incident response"
+      ]
+    },
+    {
+      "key": "S8-7",
+      "reference": "Section 8(7)",
+      "title": "Erasure when purpose ends",
+      "requirement": "Erase personal data when consent is withdrawn or the purpose is no longer served, unless law requires retention.",
+      "match_keywords": [
+        "eras*|delet*|purg*|destroy*|remov* + personal data|personal information|pii|customer data|user data|my data|their data|account data",
+        "retention period*|retention schedule*|retention polic*|data retention|record retention|records retention",
+        "personal data|customer data|user data + retain*|retention|purg*"
+      ]
+    },
+    {
+      "key": "S8-10",
+      "reference": "Section 8(10)",
+      "title": "Grievance redressal",
+      "requirement": "Establish an effective mechanism to redress grievances of Data Principals.",
+      "match_keywords": [
+        "grievance*|redress*|data protection officer|grievance officer",
+        "complaint* + privacy|data|personal"
+      ],
+      "partial_keywords": [
+        "complaint*"
+      ]
+    },
+    {
+      "key": "S9-1",
+      "reference": "Section 9(1)",
+      "title": "Verifiable parental consent",
+      "requirement": "Obtain verifiable consent of a parent or lawful guardian before processing a child's personal data (a child is under 18).",
+      "match_keywords": [
+        "parent*|guardian* + consent",
+        "verifiable consent|age verification|age gate|age gating"
+      ],
+      "partial_keywords": [
+        "minor*|under 18"
+      ]
+    },
+    {
+      "key": "S9-3",
+      "reference": "Section 9(3)",
+      "title": "No tracking of children",
+      "requirement": "Do not track or behaviorally monitor children or direct targeted advertising at them.",
+      "match_keywords": [
+        "child*|minor*|under 18|kids + track*|monitor*|advertis*|profiling|target*"
+      ]
+    },
+    {
+      "key": "S11-1",
+      "reference": "Section 11(1)",
+      "title": "Right to access",
+      "requirement": "On request, give a summary of the personal data processed and the processing activities, and the identities of other recipients.",
+      "match_keywords": [
+        "right to access|right of access|data access request*|subject access request*|dsar|data export|download my data",
+        "access|view|download|export|request* + summary of|their personal data|my personal data|own personal data|personal data held"
+      ]
+    },
+    {
+      "key": "S12",
+      "reference": "Section 12",
+      "title": "Correction and erasure rights",
+      "requirement": "Let Data Principals correct, complete, update, and erase their personal data.",
+      "match_keywords": [
+        "right to erasure|right to correction|right to be forgotten|account deletion|delete account|delete my account|delete their account|erasure request*|deletion request*",
+        "correct*|updat*|edit*|eras*|delet* + personal data|personal information|their data|my data"
+      ],
+      "partial_keywords": [
+        "edit profile|update profile"
+      ]
+    }
+  ]
+}

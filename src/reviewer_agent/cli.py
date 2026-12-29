@@ -194,7 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
     gap_docs_parser.add_argument(
         "--use-llm",
         action="store_true",
-        help="If an API key is already configured, ask the LLM for extra review notes. Falls back to heuristics.",
+        help="If an API key is configured, assess each standards entry with the LLM. Falls back to heuristics.",
     )
     gap_docs_parser.add_argument(
         "--format",

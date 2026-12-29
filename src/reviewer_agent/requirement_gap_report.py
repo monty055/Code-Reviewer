@@ -11,8 +11,6 @@ from .requirement_gap_models import (
     CrossDocFinding,
     CrossDocumentReport,
     Evidence,
-    NfrCategoryResult,
-    NfrReport,
     RequirementGapBundle,
     StandardsReport,
     VersionComparison,
@@ -105,40 +103,11 @@ def render_standards_markdown(report: StandardsReport) -> str:
             lines.append("")
             lines.append(result.expectation)
             lines.append("")
+            lines.append(f"- **Assessed by:** {result.assessed_by}")
+            lines.append(f"- **Recommendation:** {result.recommendation}")
+            lines.append("")
             _evidence_md(lines, result.evidence)
     return "\n".join(lines) + "\n"
-
-
-def render_nfr_markdown(report: NfrReport) -> str:
-    lines = [
-        "# Report 3 — Non-functional requirement gap analysis",
-        "",
-        f"- **Generated:** {_now()}",
-        f"- **Covered:** {report.covered_count}",
-        f"- **Partial:** {report.partial_count}",
-        f"- **Missing:** {report.missing_count}",
-        "",
-        "Each category is marked Covered, Partial, or Missing. "
-        "Evidence cites the source documents. Vague or unmeasurable statements are flagged.",
-        "",
-    ]
-    for note in report.notes:
-        lines.append(f"_{note}_")
-        lines.append("")
-
-    lines.append("| ID | Category | Status |")
-    lines.append("|---|---|---|")
-    for result in report.categories:
-        lines.append(f"| {result.category_id} | {_escape(result.category)} | {result.status.value} |")
-    lines.append("")
-
-    for result in report.categories:
-        lines.extend(_nfr_category_md(result))
-    return "\n".join(lines) + "\n"
-
-
-def render_nfr_json(report: NfrReport) -> str:
-    return json.dumps(_nfr_dict(report), indent=2)
 
 
 def render_bundle_json(bundle: RequirementGapBundle) -> str:
@@ -181,12 +150,12 @@ def render_extracted_markdown(bundle: RequirementGapBundle) -> str:
     if not rows:
         lines.append("_No requirements were extracted._")
         return "\n".join(lines) + "\n"
-    lines.append("| Document | Type | ID | Extracted text |")
-    lines.append("|---|---|---|---|")
+    lines.append("| Document | Type | ID | Location | Extracted text |")
+    lines.append("|---|---|---|---|---|")
     for row in rows:
         lines.append(
             f"| {_escape(row['document'])} | {_escape(row['artifact_kind'])} | "
-            f"{_escape(row['item_id'])} | {_escape(row['text'])} |"
+            f"{_escape(row['item_id'])} | {_escape(row['location'])} | {_escape(row['text'])} |"
         )
     lines.append("")
     return "\n".join(lines) + "\n"
@@ -295,48 +264,6 @@ def _finding_dict(finding: CrossDocFinding) -> dict:
     }
 
 
-def _nfr_dict(report: NfrReport) -> dict:
-    return {
-        "covered_count": report.covered_count,
-        "partial_count": report.partial_count,
-        "missing_count": report.missing_count,
-        "notes": report.notes,
-        "categories": [_nfr_category_dict(result) for result in report.categories],
-    }
-
-
-def _nfr_category_dict(result: NfrCategoryResult) -> dict:
-    return {
-        "category_id": result.category_id,
-        "category": result.category,
-        "status": result.status.value,
-        "recommendation": result.recommendation,
-        "evidence": [_evidence_dict(item) for item in result.evidence],
-        "vague_statements": [_evidence_dict(item) for item in result.vague_statements],
-    }
-
-
-def _nfr_category_md(result: NfrCategoryResult) -> list[str]:
-    lines = [
-        f"## {result.category_id}: {result.category}",
-        "",
-        f"- **Status:** {result.status.value}",
-        f"- **Recommendation:** {result.recommendation}",
-        "",
-        "Evidence:",
-        "",
-    ]
-    _evidence_md(lines, result.evidence)
-    lines.append("Vague or unmeasurable statements:")
-    lines.append("")
-    if result.vague_statements:
-        _evidence_md(lines, result.vague_statements)
-    else:
-        lines.append("_None flagged._")
-        lines.append("")
-    return lines
-
-
 def _checklist_dict(result: ChecklistResult) -> dict:
     return {
         "item_id": result.item_id,
@@ -351,6 +278,7 @@ def _checklist_dict(result: ChecklistResult) -> dict:
         "reference": result.reference,
         "applicability": result.applicability,
         "source_url": result.source_url,
+        "assessed_by": result.assessed_by,
         "evidence": [_evidence_dict(item) for item in result.evidence],
     }
 
@@ -380,7 +308,7 @@ def _cross_finding_md(finding: CrossDocFinding) -> list[str]:
 
 
 def _checklist_gap_md(result: ChecklistResult, checklist_name: str) -> list[str]:
-    return [
+    lines = [
         f"### {result.item_id}: {result.title}",
         "",
         f"- **Library:** {checklist_name}",
@@ -389,11 +317,15 @@ def _checklist_gap_md(result: ChecklistResult, checklist_name: str) -> list[str]
         f"- **Source:** {result.source_url}",
         f"- **Applicability:** {result.applicability}",
         f"- **Status:** {result.status or 'Not addressed'}",
+        f"- **Assessed by:** {result.assessed_by}",
         f"- **Severity:** {result.severity.value}",
         f"- {result.expectation}",
         f"- **Recommendation:** {result.recommendation}",
         "",
     ]
+    if result.evidence:
+        _evidence_md(lines, result.evidence)
+    return lines
 
 
 def _evidence_md(lines: list[str], evidence: list[Evidence]) -> None:

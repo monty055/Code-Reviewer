@@ -1,0 +1,179 @@
+{
+  "framework_id": "eu-gmp-annex-11",
+  "id_prefix": "ANNEX11",
+  "name": "EU GMP Annex 11",
+  "version": "Revision 1 (January 2011)",
+  "applicability": "Select for computerized systems used in EU GMP-regulated activities. A later revision has been consulted; the in-force text used here is revision 1.",
+  "source_url": "https://health.ec.europa.eu/medicinal-products/eudralex/eudralex-volume-4_en",
+  "entries": [
+    {
+      "key": "1",
+      "reference": "Section 1",
+      "title": "Risk management",
+      "requirement": "Base the extent of validation and data integrity controls on a documented risk assessment covering patient safety, data integrity, and product quality.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "risk assessment*|risk management|risk analysis|risk based approach|fmea|quality risk*|risk register"
+      ]
+    },
+    {
+      "key": "4.4",
+      "reference": "Section 4.4",
+      "title": "User requirements and traceability",
+      "requirement": "User requirements describe required functions, reflect documented risk assessment and GMP impact, and stay traceable through the life cycle.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "traceab*|trace matrix|rtm|traced to|traced through",
+        "gmp impact|gxp impact"
+      ],
+      "partial_keywords": [
+        "user requirement*|urs"
+      ]
+    },
+    {
+      "key": "4.8",
+      "reference": "Section 4.8",
+      "title": "Data migration",
+      "requirement": "When data moves to another format or system, validate that its value and meaning are unchanged.",
+      "applicability": "Applies when data is migrated.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "migrat*|transfer*|convert*|moves + data|record* + validat*|verif*|reconcil*|check*|integrity|unaltered|not altered|accura*",
+        "data migration",
+        "migration of + data|record*"
+      ],
+      "partial_keywords": [
+        "migration"
+      ]
+    },
+    {
+      "key": "5",
+      "reference": "Section 5",
+      "title": "Interface data checks",
+      "requirement": "Systems exchanging data electronically include built-in checks for correct and secure entry and processing.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "interface*|integrat*|data exchange|exchang*|data transfer* + check*|validat*|verif*|reconcil*|checksum*|secure*"
+      ],
+      "partial_keywords": [
+        "interface*"
+      ]
+    },
+    {
+      "key": "6",
+      "reference": "Section 6",
+      "title": "Accuracy checks",
+      "requirement": "Critical manually entered data gets an additional accuracy check by a second person or validated electronic means.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "second person|second operator|four eyes|4 eyes|dual verification|double check*|maker checker|accuracy check*|independent verification|second review*",
+        "manual* + entr*|enter*|input + verif*|check*|review*"
+      ]
+    },
+    {
+      "key": "7.1",
+      "reference": "Section 7.1",
+      "title": "Data storage",
+      "requirement": "Secure stored data against damage and ensure access throughout the retention period.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "retention period*|retention schedule*|retention polic*|data retention|record retention|records retention",
+        "data|record* + retain*|retriev*|accessib* + retention|year*"
+      ],
+      "partial_keywords": [
+        "archiv*"
+      ]
+    },
+    {
+      "key": "7.2",
+      "reference": "Section 7.2",
+      "title": "Backups",
+      "requirement": "Back up relevant data regularly and check backup integrity and restorability during validation and periodically.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "backup*|back up*|backed up + data*|database*|daily|weekly|nightly|hourly|incremental|full|restor*|recover*|test*|schedul*|retain*|retention|offsite|off site|system|record*",
+        "disaster recovery|rpo|rto|recovery point objective|recovery time objective"
+      ],
+      "partial_keywords": [
+        "backup*"
+      ]
+    },
+    {
+      "key": "9",
+      "reference": "Section 9",
+      "title": "Audit trails",
+      "requirement": "Based on risk, record GMP-relevant changes and deletions with the reason, and keep audit trails available, intelligible, and regularly reviewed.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "audit trail*|audit log*",
+        "reason for change|reason for modification|change reason"
+      ]
+    },
+    {
+      "key": "10",
+      "reference": "Section 10",
+      "title": "Change and configuration management",
+      "requirement": "Make changes, including configuration changes, only in a controlled manner under a defined procedure.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "change* + controlled manner|controlled way|formal approval|change advisory",
+        "change control|change management|configuration management|controlled change*|change request process"
+      ]
+    },
+    {
+      "key": "12.1",
+      "reference": "Section 12.1",
+      "title": "Restricted access",
+      "requirement": "Restrict access to authorized persons with physical or logical controls.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*",
+        "single sign on|sso|saml|openid connect|oidc|oauth*",
+        "secure authentication|authentication mechanism*|biometric authentication|passwordless",
+        "password policy|password complexity|password strength",
+        "authori*ed + user*|person*|personnel + only|restrict*|limit*"
+      ]
+    },
+    {
+      "key": "12.4",
+      "reference": "Section 12.4",
+      "title": "Operator identity and timestamp",
+      "requirement": "Record the identity of operators who enter, change, confirm, or delete data, with date and time.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "record*|captur*|log*|stor* + user|operator*|who|identity + timestamp*|time stamp*|date and time|date time"
+      ],
+      "partial_keywords": [
+        "audit trail*"
+      ]
+    },
+    {
+      "key": "14",
+      "reference": "Section 14",
+      "title": "Electronic signature",
+      "requirement": "Electronic signatures have the impact of handwritten signatures, are permanently linked to the record, and include date and time.",
+      "applicability": "Applies when records are signed electronically.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "electronic signature*|e signature*|esignature*|electronically sign*|digitally sign*|digital signature*"
+      ]
+    },
+    {
+      "key": "16",
+      "reference": "Section 16",
+      "title": "Business continuity",
+      "requirement": "Provide documented, tested arrangements to continue critical processes if the system breaks down.",
+      "source_url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+      "match_keywords": [
+        "business continuity|disaster recovery|contingency plan*|fallback procedure*|manual workaround*|downtime procedure*|failover"
+      ],
+      "partial_keywords": [
+        "backup*"
+      ]
+    }
+  ]
+}

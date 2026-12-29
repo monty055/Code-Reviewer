@@ -251,6 +251,8 @@ def create_app() -> Flask:
             download_name=f"test-cases.{extension}",
         )
 
+    recent_runs: dict = {}
+
     @app.post("/api/requirement-gaps")
     def api_requirement_gaps():
         try:
@@ -276,10 +278,18 @@ def create_app() -> Flask:
             return jsonify({"error": f"Unexpected error: {exc}"}), 500
 
         import json as _json
+        import secrets
+
+        # Keep recent runs so an export matches the report on screen.
+        run_id = secrets.token_urlsafe(16)
+        recent_runs[run_id] = bundle
+        while len(recent_runs) > 10:
+            recent_runs.pop(next(iter(recent_runs)), None)
 
         cross = bundle.cross_document
         return jsonify(
             {
+                "run_id": run_id,
                 "domain_id": bundle.domain_id,
                 "domain_label": bundle.domain_label,
                 "analysis_mode": bundle.analysis_mode,
@@ -305,19 +315,19 @@ def create_app() -> Flask:
     def api_requirement_gaps_export():
         export_format = (request.form.get("format") or request.args.get("format") or "xlsx").lower()
         try:
-            artifacts = _load_requirement_gap_artifacts(request)
-            domain_id = request.form.get("domain", "bfs")
-            framework_ids = request.form.getlist("framework")
-            figma_url = (request.form.get("figma_url") or "").strip() or None
-            older_version, newer_version = _load_version_pair(request)
-            bundle = run_requirement_gap_analysis(
-                artifacts,
-                domain_id=domain_id,
-                figma_url=figma_url,
-                older_version=older_version,
-                newer_version=newer_version,
-                framework_ids=framework_ids,
-            )
+            bundle = recent_runs.get(request.form.get("run_id", ""))
+            if bundle is None:
+                artifacts = _load_requirement_gap_artifacts(request)
+                older_version, newer_version = _load_version_pair(request)
+                bundle = run_requirement_gap_analysis(
+                    artifacts,
+                    domain_id=request.form.get("domain", "bfs"),
+                    use_llm=request.form.get("use_llm") == "true",
+                    figma_url=(request.form.get("figma_url") or "").strip() or None,
+                    older_version=older_version,
+                    newer_version=newer_version,
+                    framework_ids=request.form.getlist("framework"),
+                )
             if export_format == "pdf":
                 payload = render_gap_pdf(bundle)
                 mimetype = "application/pdf"

@@ -59,7 +59,7 @@ pip install -e ".[docs]"
 pip install -e ".[sheets]"
 # Optional: OCR text from PNG/JPG design uploads (also install the Tesseract engine)
 pip install -e ".[design]"
-# Optional: export generated test cases to PDF
+# Optional: export test cases to PDF and requirement-gap reports to PDF/Excel
 pip install -e ".[export]"
 # Optional: run the test suite
 pip install -e ".[dev]"
@@ -354,20 +354,36 @@ same gap report.
 Report 1 needs at least two artifacts. Report 2 can run on whatever set was
 uploaded.
 
-### Domain dropdown
+### Standards library
 
-- BFS — PCI DSS, ISO/IEC 27001, and applicable RBI digital-payment directions
-- Insurance — applicable IRDAI guidelines and ISO/IEC 27001
-- Retail — PCI DSS, OWASP Top 10, and applicable privacy requirements
-- Life Science — GAMP 5, 21 CFR Part 11, EU GMP Annex 11, and ALCOA+
-- CMS — OWASP ASVS, OWASP Top 10, WCAG 2.2, and Core Web Vitals
+| Framework | Version | ID | Domains | Checks |
+|---|---|---|---|---|
+| PCI DSS | 4.0.1 | `pci-dss` | BFS, Retail | 13 |
+| ISO/IEC 27001 | 2022 | `iso-27001` | BFS, Insurance | 12 |
+| RBI Digital Payment Security Controls | 2026 (updated 1 October 2026) | `rbi-dpsc` | BFS | 14 |
+| IRDAI Information and Cyber Security Guidelines | 2.0 (April 2026) | `irdai-ics` | Insurance | 13 |
+| IRDAI Master Circular on Protection of Policyholders' Interests | 2024 | `irdai-pphi` | Insurance | 14 |
+| OWASP Top 10 | 2025 | `owasp-top-10` | Retail, CMS | 10 |
+| Digital Personal Data Protection Act | 2023 | `dpdp` | Retail | 12 |
+| GAMP 5 | Second Edition | `gamp-5` | Life Science | 13 |
+| 21 CFR Part 11 | current eCFR | `cfr-part-11` | Life Science | 12 |
+| EU GMP Annex 11 | Revision 1 (January 2011) | `eu-gmp-annex-11` | Life Science | 13 |
+| ALCOA+ | MHRA GxP data integrity guidance, March 2018 | `alcoa-plus` | Life Science | 9 |
+| OWASP ASVS | 5.0.0 | `owasp-asvs` | CMS | 16 |
+| WCAG 2.2 | 2.2 | `wcag-22` | CMS | 13 |
+| Core Web Vitals | current web.dev guidance | `core-web-vitals` | CMS | 3 |
 
-The web UI can browse the library. Add a domain by adding a JSON file and
-listing it in `standards_library/manifest.json`.
+Each framework is stored once in `standards_library/frameworks/`, so a
+framework shared by several domains has the same checks everywhere. The web UI
+can browse the library. See `standards_library/README.md` to add a domain or
+framework.
 
 ### What each upload accepts
 
-- **BRD, FSD, user stories:** `.md`, `.txt`, `.docx`, `.pdf`
+- **BRD, FSD, user stories:** `.md`, `.txt`, `.docx`, `.pdf`. Headings,
+  requirement IDs (such as `BR-101`), bullets, numbered lists, and DOCX or
+  Markdown tables are recognized. Background sections such as introductions,
+  glossaries, and revision history are skipped.
 - **Design files:** PDF, PNG/JPG, plain text, or a JSON export. Visible text
   and labels are extracted from the upload. A Figma URL is optional and is
   used only when `FIGMA_ACCESS_TOKEN` or `FIGMA_TOKEN` is already configured.
@@ -377,7 +393,7 @@ listing it in `standards_library/manifest.json`.
   such as rule id, field, condition, and outcome), not as Markdown.
 
 ```bash
-pip install -e ".[web,docs,sheets,design]"
+pip install -e ".[web,docs,sheets,design,export]"
 reviewer-agent serve
 ```
 
@@ -412,10 +428,34 @@ The output directory also receives `requirement-gaps.xlsx` and
 `requirement-gaps.pdf`. Mark two uploads with `--older` and `--newer` to
 list added, removed, and changed requirements.
 
-Heuristic analysis produces the findings. If you pass `--use-llm` and an API
-key is already configured, the tool may add a note only when it cites
-library entry IDs from the selected frameworks. If the LLM call fails, the
-heuristic reports are still returned.
+### Optional LLM assessment
+
+With `--use-llm` (or the checkbox in the UI), the `llm` extra, and an API key,
+the extracted requirements are sent in chunks to the configured model, which
+assesses each selected standards entry. Answers count only when they name a
+selected library ID and point to real extracted statements; the evidence shown
+is copied from your documents. Invalid answers are dropped. At most about
+190,000 characters are reviewed per run. Report 1 is always heuristic, and any
+entry the LLM does not validly assess keeps its heuristic result.
+
+### Limitations of the heuristic analysis
+
+- Coverage between documents is measured by shared vocabulary. A requirement
+  restated in different words can be reported missing, and two statements that
+  share words but mean different things can look covered.
+- Numeric and required/optional conflicts are found only for a few known
+  constraints or between closely worded statements.
+- Standards checks rely on curated phrases within a single statement. Unusual
+  wording, or a control spread across several statements, is missed. A match
+  shows the topic is addressed; it does not prove the control is complete.
+  Negation is handled only for common exclusions such as "out of scope".
+- Only some numeric thresholds are compared automatically.
+- The library is a curated subset of each framework. ISO/IEC 27001 and GAMP 5
+  are paywalled, so their entries are based on public summaries and tables of
+  contents.
+- Extraction is tuned for English documents. Complex PDF tables and
+  multi-column layouts can be split incorrectly, scanned PDFs are unsupported,
+  and the PDF export replaces characters outside Western European encodings.
 
 ## Running tests
 

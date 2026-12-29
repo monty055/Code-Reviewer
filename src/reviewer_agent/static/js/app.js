@@ -769,8 +769,14 @@
     return form;
   }
 
+  let lastGapForm = null;
+
   async function runRequirementGapsUI() {
     clearReqGapError();
+    if (document.querySelector("#framework-options input") && !document.querySelector("#framework-options input:checked")) {
+      showReqGapError("Select at least one framework from the standards library.");
+      return;
+    }
     $("extracted-section").classList.add("hidden");
     $("version-section").classList.add("hidden");
     $("report-1-section").classList.add("hidden");
@@ -778,12 +784,15 @@
     setGapLoading(true, "Comparing uploaded artifacts and checking the standards library\u2026");
     $("run-requirement-gaps").disabled = true;
     try {
-      const res = await fetch("/api/requirement-gaps", { method: "POST", body: buildRequirementGapFormData() });
+      const form = buildRequirementGapFormData();
+      const res = await fetch("/api/requirement-gaps", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) {
         showReqGapError(data.error || "Requirement gap analysis failed.");
         return;
       }
+      form.append("run_id", data.run_id || "");
+      lastGapForm = form;
       lastReport1Markdown = data.report_1_markdown || "";
       lastReport2Markdown = data.report_2_markdown || "";
       renderExtracted(data);
@@ -800,7 +809,7 @@
 
   function renderExtracted(data) {
     const rows = data.extracted_requirements || [];
-    $("extracted-meta").textContent = `${rows.length} requirement(s), label(s), or rule(s) extracted automatically.`;
+    $("extracted-meta").textContent = `${rows.length} requirement(s), label(s), or rule(s) extracted automatically. ${(data.notes || []).join(" ")}`.trim();
     const body = $("extracted-table-body");
     body.innerHTML = "";
     rows.forEach((row) => {
@@ -885,7 +894,8 @@
     const report = data.report_2;
     $("report-2-meta").textContent =
       `${report.checklist_name} · ${report.covered_count} addressed · ${report.gap_count} gap(s). ` +
-      (report.disclaimer || "Readiness assessment only. This is not a compliance certification.");
+      (report.disclaimer || "Readiness assessment only. This is not a compliance certification.") +
+      (report.notes || []).filter((note) => note.includes("LLM")).map((note) => ` ${note}`).join("");
     const container = $("report-2-findings");
     container.innerHTML = "";
     const card = document.createElement("div");
@@ -895,12 +905,13 @@
         const evidence = (item.evidence || [])
           .map((ev) => `${escapeHtml(ev.document)}${ev.location ? ` (${escapeHtml(ev.location)})` : ""}: ${escapeHtml(ev.excerpt)}`)
           .join("<br>");
+        const statusClass = { "Addressed": "ok", "Partial": "partial" }[item.status] || "gap";
+        const advice = item.status !== "Partial" && item.assessed_by !== "llm" && !(evidence && !item.covered) ? "" : `<div class="evidence-cite"><em>${escapeHtml(item.recommendation)}</em></div>`;
         return `<tr>
-          <td>${escapeHtml(item.item_id)}</td>
-          <td>${escapeHtml(frameworkLabel(item.framework, item.version))}</td>
-          <td>${escapeHtml(item.reference || item.title)}</td>
-          <td>${escapeHtml(item.status || "")}</td>
-          <td>${escapeHtml(item.expectation)}${evidence ? `<div class="evidence-cite">${evidence}</div>` : ""}</td>
+          <td>${escapeHtml(item.item_id)}<div class="evidence-cite">${escapeHtml(frameworkLabel(item.framework, item.version))}</div></td>
+          <td><strong>${escapeHtml(item.title)}</strong><div class="evidence-cite"><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">${escapeHtml(item.reference)}</a></div></td>
+          <td><span class="readiness-pill readiness-pill--${statusClass}">${escapeHtml(item.status || "")}</span>${item.assessed_by === "llm" ? '<div class="evidence-cite">LLM</div>' : ""}</td>
+          <td>${escapeHtml(item.expectation)}${evidence ? `<div class="evidence-cite">${evidence}</div>` : ""}${advice}</td>
         </tr>`;
       })
       .join("");
@@ -908,12 +919,12 @@
       <div class="feature-card__header">
         <div class="feature-card__title">
           <strong>${escapeHtml(report.checklist_name)}</strong>
-          <span>Domain: ${escapeHtml(report.domain_label)} · ${(report.framework_names || []).join(", ")}</span>
+          <span>Domain: ${escapeHtml(report.domain_label)} · ${escapeHtml((report.framework_names || []).join(", "))}</span>
         </div>
       </div>
       <div class="feature-card__body" style="display:block;">
         <table class="criteria-table">
-          <thead><tr><th>ID</th><th>Framework</th><th>Reference</th><th>Status</th><th>Requirement and evidence</th></tr></thead>
+          <thead><tr><th>ID</th><th>Control</th><th>Status</th><th>Requirement and evidence</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>`;
@@ -939,7 +950,8 @@
       const checked = framework.default_selected ? "checked" : "";
       const applicable = framework.selection === "applicable" ? " (applicable)" : "";
       const versionLabel = framework.name.includes(framework.version) ? "" : ` ${framework.version}`;
-      label.innerHTML = `<input type="checkbox" value="${escapeHtml(framework.framework_id)}" ${checked} /> ${escapeHtml(framework.name)}${escapeHtml(versionLabel)}${applicable}`;
+      label.title = framework.applicability || "";
+      label.innerHTML = `<input type="checkbox" value="${escapeHtml(framework.framework_id)}" ${checked} /> ${escapeHtml(framework.name)}${escapeHtml(versionLabel)}${applicable} · ${framework.entries.length} checks`;
       container.appendChild(label);
     });
   }
@@ -951,32 +963,28 @@
       `Library version ${standardsLibrary.library_version}. ${standardsLibrary.disclaimer || ""}`;
     container.innerHTML = "";
     (standardsLibrary.domains || []).forEach((domain) => {
-      const card = document.createElement("div");
-      card.className = "feature-card open";
-      const rows = [];
-      domain.frameworks.forEach((framework) => {
-        framework.entries.forEach((entry) => {
-          rows.push(`<tr>
+      const group = document.createElement("details");
+      group.className = "library-group";
+      group.open = domain.domain_id === $("gap-domain").value;
+      const total = domain.frameworks.reduce((sum, fw) => sum + fw.entries.length, 0);
+      const inner = domain.frameworks.map((framework) => {
+        const rows = framework.entries.map((entry) => `<tr>
             <td>${escapeHtml(entry.id)}</td>
-            <td>${escapeHtml(entry.framework)}${entry.framework.includes(entry.version) ? "" : ` ${escapeHtml(entry.version)}`}</td>
-            <td>${escapeHtml(entry.reference)}</td>
-            <td>${escapeHtml(entry.requirement)}</td>
-            <td>${escapeHtml(entry.applicability)}</td>
+            <td><strong>${escapeHtml(entry.title)}</strong><div class="evidence-cite">${escapeHtml(entry.reference)}</div></td>
+            <td>${escapeHtml(entry.requirement)}${entry.applicability !== framework.applicability ? `<div class="evidence-cite">${escapeHtml(entry.applicability)}</div>` : ""}</td>
             <td><a href="${escapeHtml(entry.source_url)}" target="_blank" rel="noopener">Source</a></td>
-          </tr>`);
-        });
-      });
-      card.innerHTML = `
-        <div class="feature-card__header">
-          <div class="feature-card__title"><strong>${escapeHtml(domain.label)}</strong><span>${domain.frameworks.length} framework(s)</span></div>
-        </div>
-        <div class="feature-card__body" style="display:block;">
+          </tr>`).join("");
+        return `<details class="library-group">
+          <summary>${escapeHtml(frameworkLabel(framework.name, framework.version))} · ${framework.entries.length} checks</summary>
+          <p class="hint">${escapeHtml(framework.applicability)}</p>
           <table class="criteria-table">
-            <thead><tr><th>ID</th><th>Framework</th><th>Reference</th><th>Requirement</th><th>Applicability</th><th>Source</th></tr></thead>
-            <tbody>${rows.join("")}</tbody>
+            <thead><tr><th>ID</th><th>Control</th><th>Requirement</th><th>Source</th></tr></thead>
+            <tbody>${rows}</tbody>
           </table>
-        </div>`;
-      container.appendChild(card);
+        </details>`;
+      }).join("");
+      group.innerHTML = `<summary><strong>${escapeHtml(domain.label)}</strong> · ${domain.frameworks.length} frameworks, ${total} checks</summary>${inner}`;
+      container.appendChild(group);
     });
   }
 
@@ -989,8 +997,8 @@
   }
 
   async function downloadGapExport(format) {
-    const form = buildRequirementGapFormData();
-    form.append("format", format);
+    const form = lastGapForm || buildRequirementGapFormData();
+    form.set("format", format);
     const res = await fetch("/api/requirement-gaps/export", { method: "POST", body: form });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));

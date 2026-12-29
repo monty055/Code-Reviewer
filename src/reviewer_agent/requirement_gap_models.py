@@ -122,6 +122,7 @@ class ChecklistResult:
     reference: str = ""
     applicability: str = ""
     source_url: str = ""
+    assessed_by: str = "heuristic"
 
 
 @dataclass
@@ -178,42 +179,6 @@ class VersionComparison:
     removed: list[VersionChange] = field(default_factory=list)
     changed: list[VersionChange] = field(default_factory=list)
     unchanged_count: int = 0
-
-
-class NfrStatus(str, Enum):
-    COVERED = "Covered"
-    PARTIAL = "Partial"
-    MISSING = "Missing"
-
-
-@dataclass
-class NfrCategoryResult:
-    """Coverage of one non-functional requirement category."""
-
-    category_id: str
-    category: str
-    status: NfrStatus
-    evidence: list[Evidence] = field(default_factory=list)
-    vague_statements: list[Evidence] = field(default_factory=list)
-    recommendation: str = ""
-
-
-@dataclass
-class NfrReport:
-    categories: list[NfrCategoryResult] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
-
-    @property
-    def covered_count(self) -> int:
-        return sum(1 for item in self.categories if item.status == NfrStatus.COVERED)
-
-    @property
-    def partial_count(self) -> int:
-        return sum(1 for item in self.categories if item.status == NfrStatus.PARTIAL)
-
-    @property
-    def missing_count(self) -> int:
-        return sum(1 for item in self.categories if item.status == NfrStatus.MISSING)
 
 
 @dataclass

@@ -86,7 +86,7 @@ def test_missing_sections_are_detected_for_brd_and_fsd():
     findings = find_missing_sections(load_sample_artifacts(EXAMPLES))
     titles = [finding.title for finding in findings]
     assert any("BRD is missing a scope section" in title for title in titles)
-    assert any("FSD is missing a external interfaces section" in title for title in titles)
+    assert any("FSD is missing an external interfaces section" in title for title in titles)
     assert all(finding.evidence[0].document for finding in findings)
 
 
@@ -133,8 +133,8 @@ def test_domain_checklist_changes_with_the_selected_domain():
     artifacts = load_sample_artifacts(EXAMPLES)
     bfs = run_requirement_gap_analysis(artifacts, domain_id="bfs")
     cms = run_requirement_gap_analysis(artifacts, domain_id="cms")
-    assert bfs.standards.checklist_name == "Standards library 2026.12.29: BFS"
-    assert cms.standards.checklist_name == "Standards library 2026.12.29: CMS"
+    assert bfs.standards.checklist_name == "Standards library 2026.12.29.2: BFS"
+    assert cms.standards.checklist_name == "Standards library 2026.12.29.2: CMS"
     assert {item.item_id for item in bfs.standards.results} != {item.item_id for item in cms.standards.results}
     assert all(item.item_id.startswith("BFS-ISO27001-") for item in bfs.standards.results)
     assert "not a compliance certification" in bfs.standards.disclaimer.lower()
@@ -150,8 +150,8 @@ def test_applicable_frameworks_are_assessed_only_when_selected():
 
 
 def test_llm_citations_keep_only_selected_library_ids():
-    allowed = {"BFS-ISO27001-CIA"}
-    assert accept_library_citations(["BFS-ISO27001-CIA", "INVENTED-CLAUSE-9"], allowed) == ["BFS-ISO27001-CIA"]
+    allowed = {"BFS-ISO27001-A.8.24"}
+    assert accept_library_citations(["BFS-ISO27001-A.8.24", "INVENTED-CLAUSE-9"], allowed) == ["BFS-ISO27001-A.8.24"]
 
 
 def test_sample_gap_report_flags_missing_partial_ambiguous_and_conflicting():
@@ -185,8 +185,8 @@ def test_reports_render_library_ids_and_excel_and_pdf_exports():
         "section" in evidence.location for finding in bundle.cross_document.findings for evidence in finding.evidence
     )
     assert report_2.startswith("# Report 2")
-    assert "Standards library 2026.12.29: BFS" in report_2
-    assert "BFS-ISO27001-CIA" in report_2
+    assert "Standards library 2026.12.29.2: BFS" in report_2
+    assert "BFS-ISO27001-A.8.24" in report_2
     assert "compliance certification" in report_2
     assert "GEN-01" not in report_2
     workbook = render_gap_excel(bundle)
@@ -243,7 +243,7 @@ def test_cli_requirement_gaps_sample_and_versions(tmp_path):
     extracted = (tmp_path / "extracted-requirements.md").read_text(encoding="utf-8")
     versions = (tmp_path / "version-comparison.md").read_text(encoding="utf-8")
     assert "Report 1" in report_1
-    assert "Standards library 2026.12.29: BFS" in report_2
+    assert "Standards library 2026.12.29.2: BFS" in report_2
     assert (tmp_path / "requirement-gaps.xlsx").read_bytes()[:2] == b"PK"
     assert (tmp_path / "requirement-gaps.pdf").read_bytes().startswith(b"%PDF-")
     assert "Extracted requirements" in extracted
@@ -259,5 +259,5 @@ def test_report_1_needs_two_artifacts_but_report_2_can_run_on_one():
     assert "Missing" not in categories
     assert "Duplicate" in categories
     assert any("at least two" in note for note in bundle.cross_document.notes)
-    assert bundle.standards.checklist_name == "Standards library 2026.12.29: Insurance"
+    assert bundle.standards.checklist_name == "Standards library 2026.12.29.2: Insurance"
     assert bundle.standards.results

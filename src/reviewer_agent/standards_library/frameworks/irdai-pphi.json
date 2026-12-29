@@ -1,0 +1,197 @@
+{
+  "framework_id": "irdai-pphi",
+  "id_prefix": "IRDAI-PP",
+  "name": "IRDAI Master Circular on Protection of Policyholders' Interests",
+  "version": "2024",
+  "applicability": "Select for insurers' customer-facing sales, servicing, claims, and grievance systems in India.",
+  "source_url": "https://irdai.gov.in/web/guest/document-detail?documentId=5625747",
+  "entries": [
+    {
+      "key": "4.3",
+      "reference": "Section 2, clauses 4.1 and 4.3",
+      "title": "Benefit illustration",
+      "requirement": "Provide a customized benefit illustration at the point of sale and, for online sales, obtain explicit confirmation before the proposal form.",
+      "applicability": "Applies to life insurance.",
+      "match_keywords": [
+        "benefit illustration*|sales illustration*"
+      ]
+    },
+    {
+      "key": "5.1",
+      "reference": "Section 2, clauses 5.1 and 5.3",
+      "title": "Suitability assessment",
+      "requirement": "Assess suitability for savings and annuity products and obtain the prospect's consent on the suitability information.",
+      "applicability": "Applies to savings-related life and annuity products, with listed exceptions.",
+      "match_keywords": [
+        "suitability|needs analysis|need analysis|financial need* analysis"
+      ]
+    },
+    {
+      "key": "6.1",
+      "reference": "Section 2, clause 6.1",
+      "title": "Premium payment and acknowledgement",
+      "requirement": "Offer electronic premium payment directly to the insurer and issue an acknowledgement immediately on collection.",
+      "match_keywords": [
+        "premium*|payment* + receipt*|acknowledg*"
+      ],
+      "partial_keywords": [
+        "premium payment*"
+      ]
+    },
+    {
+      "key": "12.3",
+      "reference": "Section 2, clauses 12.2 and 12.3",
+      "title": "Proposal decision timeline",
+      "requirement": "Call for further requirements at one time within 7 days, and communicate the decision within 7 days of receiving the proposal or the requirements.",
+      "match_keywords": [
+        "proposal*|application* + decision|underwrit*|accept*|further requirement*|additional requirement* + day*|timeline*|tat|turnaround"
+      ],
+      "partial_keywords": [
+        "underwriting"
+      ],
+      "threshold": {
+        "label": "within 7 days",
+        "kind": "duration",
+        "op": "max",
+        "value": 604800,
+        "required": true
+      }
+    },
+    {
+      "key": "12.4",
+      "reference": "Section 2, clause 12.4",
+      "title": "Policy document delivery",
+      "requirement": "Provide a copy of the proposal form with the policy document within 15 days of acceptance, at no extra charge.",
+      "match_keywords": [
+        "policy document*|policy kit|policy pack*|e policy|copy of the proposal|proposal form copy + issu*|deliver*|send|sent|provid*|dispatch*|furnish*|email*|download*"
+      ],
+      "partial_keywords": [
+        "policy issuance"
+      ],
+      "threshold": {
+        "label": "within 15 days",
+        "kind": "duration",
+        "op": "max",
+        "value": 1296000,
+        "required": false
+      }
+    },
+    {
+      "key": "14.2",
+      "reference": "Section 2, clause 14.2",
+      "title": "Consent for online sale",
+      "requirement": "Obtain consent directly from the prospect's registered mobile number or email to conclude an online sale, and keep evidence of it.",
+      "match_keywords": [
+        "consent + one time password|one time passcode|one time code|otp|totp|registered mobile|registered email|proposal|online sale|evidence"
+      ],
+      "partial_keywords": [
+        "e proposal|electronic proposal"
+      ]
+    },
+    {
+      "key": "17",
+      "reference": "Section 2, clauses 17.1 and 17.2",
+      "title": "Customer Information Sheet",
+      "requirement": "Send a completed Customer Information Sheet with the policy document, in at least font size 11, and obtain acknowledgement.",
+      "match_keywords": [
+        "customer information sheet|cis"
+      ]
+    },
+    {
+      "key": "18",
+      "reference": "Section 2, clause 18",
+      "title": "DigiLocker integration",
+      "requirement": "Enable IT systems to interact with DigiLocker and publish that this is available.",
+      "match_keywords": [
+        "digilocker|digi locker"
+      ]
+    },
+    {
+      "key": "FREELOOK",
+      "reference": "Section 1, Part A III.2 and Part B III.2",
+      "title": "Free look period",
+      "requirement": "Allow a 30-day free look period from receipt of the policy for policies of one year or more, and refund within 7 days of the request.",
+      "applicability": "Applies to life and health policies with a term of one year or more.",
+      "match_keywords": [
+        "free look|freelook|cooling off period"
+      ]
+    },
+    {
+      "key": "22",
+      "reference": "Section 2, clause 22",
+      "title": "No rejection for missing documents or delay",
+      "requirement": "Do not reject or close a claim for want of documents or for delayed intimation.",
+      "match_keywords": [
+        "claim* + reject*|repudiat*|clos* + document*|delay*|late + not|never|no|cannot|without"
+      ]
+    },
+    {
+      "key": "COMPLAINTS",
+      "reference": "Schedule A, Complaints",
+      "title": "Complaint handling",
+      "requirement": "Acknowledge complaints immediately and act on them and inform the complainant within 14 days.",
+      "match_keywords": [
+        "grievance*|complaint*|complaints handling|dispute resolution|redress*"
+      ],
+      "threshold": {
+        "label": "within 14 days",
+        "kind": "duration",
+        "op": "max",
+        "value": 1209600,
+        "required": true
+      }
+    },
+    {
+      "key": "LIFE-CLAIMS",
+      "reference": "Schedule A (Life), item 5",
+      "title": "Death claim settlement",
+      "requirement": "Settle death claims within 15 days, or within 45 days where investigation is required.",
+      "applicability": "Applies to life insurance.",
+      "match_keywords": [
+        "death claim*|claim* + settl*|pay*|paid + day*|timeline*|tat|turnaround"
+      ],
+      "partial_keywords": [
+        "death claim*"
+      ],
+      "threshold": {
+        "label": "within 15 days (45 with investigation)",
+        "kind": "duration",
+        "op": "max",
+        "value": 1296000,
+        "required": true
+      }
+    },
+    {
+      "key": "HEALTH-CLAIMS",
+      "reference": "Schedule A (Health), item 4",
+      "title": "Health claim timelines",
+      "requirement": "Decide cashless claims within 1 hour and settle other claims within 15 days.",
+      "applicability": "Applies to health insurance.",
+      "match_keywords": [
+        "cashless|pre authori*ation|preauth*|pre auth + hour*|minute*|timeline*|tat|turnaround|sla"
+      ],
+      "partial_keywords": [
+        "cashless"
+      ],
+      "threshold": {
+        "label": "within 1 hour for cashless",
+        "kind": "duration",
+        "op": "max",
+        "value": 3600,
+        "required": true
+      }
+    },
+    {
+      "key": "PREMIUM-DUE",
+      "reference": "Schedule A, Premium Due Intimation",
+      "title": "Premium due intimation",
+      "requirement": "Intimate the premium due one month before the due date.",
+      "match_keywords": [
+        "premium*|renewal* + due|reminder*|intimat*|notif*|notice + before|prior|advance|ahead|due"
+      ],
+      "partial_keywords": [
+        "renewal reminder*|premium reminder*"
+      ]
+    }
+  ]
+}
