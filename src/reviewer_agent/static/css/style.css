@@ -303,6 +303,13 @@ textarea#requirements-text {
 }
 .chip__remove:hover { background: rgba(229, 86, 109, 0.3); }
 
+.framework-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  width: 100%;
+}
+
 .checkbox-inline {
   display: flex;
   align-items: center;
@@ -347,6 +354,50 @@ textarea#requirements-text {
   border-radius: 6px;
   padding: 6px 8px;
   width: 90px;
+}
+
+.options__row select,
+.figma-url-label input {
+  background: #0f1326;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-width: 240px;
+}
+
+.artifact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.artifact-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.artifact-slot input {
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.figma-url-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.evidence-cite {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 
 .primary-button {

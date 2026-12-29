@@ -1,0 +1,160 @@
+{
+  "domain_id": "cms",
+  "label": "CMS",
+  "frameworks": [
+    {
+      "framework_id": "owasp-asvs",
+      "name": "OWASP ASVS",
+      "version": "5.0.0",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use when verifying technical security controls of a web application or web service.",
+      "source_url": "https://asvs.owasp.org/",
+      "entries": [
+        {
+          "id": "CMS-ASVS-5.0.0-1.2.5",
+          "framework": "OWASP ASVS",
+          "version": "5.0.0",
+          "reference": "v5.0.0-1.2.5",
+          "requirement": "The application protects against operating-system command injection, and operating-system calls use parameterized queries or contextual command-line output encoding.",
+          "applicability": "Applies where the application can invoke operating-system commands.",
+          "source_url": "https://asvs.owasp.org/",
+          "match_keywords": ["command injection", "os command", "parameterized", "input validation"]
+        }
+      ]
+    },
+    {
+      "framework_id": "owasp-top-10",
+      "name": "OWASP Top 10",
+      "version": "2025",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use as an application-security awareness checklist for web applications.",
+      "source_url": "https://owasp.org/Top10/",
+      "entries": [
+        {
+          "id": "CMS-OWASP-A01",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A01:2025 Broken Access Control",
+          "requirement": "The application prevents users from acting outside their intended permissions.",
+          "applicability": "Applies to web applications that authorize user actions.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["access control", "authorization", "permission", "unauthorized", "role"]
+        },
+        {
+          "id": "CMS-OWASP-A05",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A05:2025 Injection",
+          "requirement": "The application prevents untrusted input from being interpreted as a command or query.",
+          "applicability": "Applies where the application interprets user-supplied input.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["injection", "input validation", "sanitize", "parameterized"]
+        },
+        {
+          "id": "CMS-OWASP-A07",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A07:2025 Authentication Failures",
+          "requirement": "Authentication confirms the user's identity and resists common failures such as weak credentials and session misuse.",
+          "applicability": "Applies where users authenticate.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["authentication", "login", "password", "session", "sign in"]
+        }
+      ]
+    },
+    {
+      "framework_id": "wcag-22",
+      "name": "WCAG 2.2",
+      "version": "2.2",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use when assessing web content accessibility.",
+      "source_url": "https://www.w3.org/TR/WCAG22/",
+      "entries": [
+        {
+          "id": "CMS-WCAG-1.1.1",
+          "framework": "WCAG 2.2",
+          "version": "2.2",
+          "reference": "Success Criterion 1.1.1 Non-text Content (Level A)",
+          "requirement": "Non-text content presented to the user has a text alternative that serves the equivalent purpose, except for the situations the criterion lists.",
+          "applicability": "Applies to non-text content in web pages.",
+          "source_url": "https://www.w3.org/TR/WCAG22/",
+          "match_keywords": ["alt text", "text alternative", "non-text", "screen reader"]
+        },
+        {
+          "id": "CMS-WCAG-1.4.3",
+          "framework": "WCAG 2.2",
+          "version": "2.2",
+          "reference": "Success Criterion 1.4.3 Contrast (Minimum) (Level AA)",
+          "requirement": "Text and images of text meet the minimum contrast ratio stated by the criterion, except for the listed exceptions.",
+          "applicability": "Applies to visual presentation of text.",
+          "source_url": "https://www.w3.org/TR/WCAG22/",
+          "match_keywords": ["contrast", "contrast ratio"]
+        },
+        {
+          "id": "CMS-WCAG-2.1.1",
+          "framework": "WCAG 2.2",
+          "version": "2.2",
+          "reference": "Success Criterion 2.1.1 Keyboard (Level A)",
+          "requirement": "Functionality is operable through a keyboard interface, except where the underlying function needs path-dependent input.",
+          "applicability": "Applies to interactive web content.",
+          "source_url": "https://www.w3.org/TR/WCAG22/",
+          "match_keywords": ["keyboard", "keyboard accessible"]
+        },
+        {
+          "id": "CMS-WCAG-2.4.7",
+          "framework": "WCAG 2.2",
+          "version": "2.2",
+          "reference": "Success Criterion 2.4.7 Focus Visible (Level AA)",
+          "requirement": "A keyboard-operable interface has a mode in which the keyboard focus indicator is visible.",
+          "applicability": "Applies to keyboard-operable interfaces.",
+          "source_url": "https://www.w3.org/TR/WCAG22/",
+          "match_keywords": ["focus visible", "focus indicator", "keyboard focus"]
+        }
+      ]
+    },
+    {
+      "framework_id": "core-web-vitals",
+      "name": "Core Web Vitals",
+      "version": "current web.dev guidance",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use when assessing real-user loading, responsiveness, and visual stability of web pages.",
+      "source_url": "https://web.dev/articles/vitals",
+      "entries": [
+        {
+          "id": "CMS-CWV-LCP",
+          "framework": "Core Web Vitals",
+          "version": "current web.dev guidance",
+          "reference": "Largest Contentful Paint",
+          "requirement": "Largest Contentful Paint occurs within 2.5 seconds. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+          "applicability": "Applies to web pages whose loading performance is in scope.",
+          "source_url": "https://web.dev/articles/lcp",
+          "match_keywords": ["largest contentful paint", "lcp", "2.5 second", "page load"]
+        },
+        {
+          "id": "CMS-CWV-INP",
+          "framework": "Core Web Vitals",
+          "version": "current web.dev guidance",
+          "reference": "Interaction to Next Paint",
+          "requirement": "Interaction to Next Paint is 200 milliseconds or less. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+          "applicability": "Applies to web pages whose interaction responsiveness is in scope.",
+          "source_url": "https://web.dev/articles/inp",
+          "match_keywords": ["interaction to next paint", "inp", "200 millisecond", "responsiveness"]
+        },
+        {
+          "id": "CMS-CWV-CLS",
+          "framework": "Core Web Vitals",
+          "version": "current web.dev guidance",
+          "reference": "Cumulative Layout Shift",
+          "requirement": "Cumulative Layout Shift is 0.1 or less. A good result is measured at the 75th percentile of page loads, separately for mobile and desktop.",
+          "applicability": "Applies to web pages whose visual stability is in scope.",
+          "source_url": "https://web.dev/articles/cls",
+          "match_keywords": ["cumulative layout shift", "cls", "layout shift"]
+        }
+      ]
+    }
+  ]
+}

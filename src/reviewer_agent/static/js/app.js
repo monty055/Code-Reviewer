@@ -32,6 +32,11 @@
   let lastGapJson = null;
   let lastTestCasesMarkdown = "";
   let lastTestCasesJson = null;
+  let lastReport1Markdown = "";
+  let lastReport2Markdown = "";
+  let useGapSampleSet = false;
+  let useGapSampleVersions = false;
+  let standardsLibrary = null;
 
   const SEVERITY_CLASS = { High: "severity-pill--high", Medium: "severity-pill--medium", Low: "severity-pill--low" };
   const SEVERITY_EMOJI = { High: "🔴", Medium: "🟠", Low: "🟡" };
@@ -676,7 +681,327 @@
     document.querySelectorAll("[data-export-format]").forEach((btn) => {
       btn.addEventListener("click", () => exportTestCases(btn.dataset.exportFormat));
     });
+
+    $("load-gap-sample").addEventListener("click", loadRequirementGapSample);
+    $("load-gap-versions").addEventListener("click", () => {
+      useGapSampleVersions = true;
+      $("gap-version-status").textContent = "Sample versions loaded: brd_v1.md (older) and brd.md (newer).";
+    });
+    $("run-requirement-gaps").addEventListener("click", runRequirementGapsUI);
+    ["older-file", "newer-file"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        useGapSampleVersions = false;
+        $("gap-version-status").textContent = "";
+      });
+    });
+    $("download-report-1").addEventListener("click", () =>
+      downloadFile("report-1-document-gaps.md", lastReport1Markdown, "text/markdown")
+    );
+    $("download-report-2").addEventListener("click", () =>
+      downloadFile("report-2-standards-readiness.md", lastReport2Markdown, "text/markdown")
+    );
+    $("download-gap-xlsx").addEventListener("click", () => downloadGapExport("xlsx"));
+    $("download-gap-pdf").addEventListener("click", () => downloadGapExport("pdf"));
+    $("gap-domain").addEventListener("change", renderFrameworkOptions);
+    ["brd-file", "fsd-file", "stories-file", "design-file", "logic-file"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        useGapSampleSet = false;
+        $("gap-sample-status").textContent = "";
+      });
+    });
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  async function loadRequirementGapSample() {
+    const res = await fetch("/api/example/requirement-gap");
+    const data = await res.json();
+    if (!res.ok) {
+      showReqGapError(data.error || "Sample set could not be loaded.");
+      return;
+    }
+    useGapSampleSet = true;
+    const names = (data.files || []).map((file) => file.filename).join(", ");
+    $("gap-sample-status").textContent = `Sample set loaded: ${names}`;
+    if (data.default_domain) $("gap-domain").value = data.default_domain;
+    renderFrameworkOptions();
+  }
+
+  function showReqGapError(message) {
+    const box = $("req-gap-error");
+    box.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function clearReqGapError() {
+    $("req-gap-error").classList.add("hidden");
+    $("req-gap-error").textContent = "";
+  }
+
+  function buildRequirementGapFormData() {
+    const form = new FormData();
+    form.append("domain", $("gap-domain").value);
+    document.querySelectorAll("#framework-options input[type=checkbox]:checked").forEach((box) => {
+      form.append("framework", box.value);
+    });
+    form.append("use_llm", $("req-gap-use-llm").checked ? "true" : "false");
+    const figmaUrl = $("figma-url").value.trim();
+    if (figmaUrl) form.append("figma_url", figmaUrl);
+    form.append("version_kind", $("version-kind").value);
+    if (useGapSampleVersions) form.append("use_sample_versions", "true");
+    const older = $("older-file").files[0];
+    const newer = $("newer-file").files[0];
+    if (older) form.append("older_file", older);
+    if (newer) form.append("newer_file", newer);
+    if (useGapSampleSet) {
+      form.append("use_sample_set", "true");
+      return form;
+    }
+    const single = [
+      ["brd-file", "brd_file"],
+      ["fsd-file", "fsd_file"],
+      ["stories-file", "stories_file"],
+    ];
+    single.forEach(([id, field]) => {
+      const file = $(id).files[0];
+      if (file) form.append(field, file);
+    });
+    Array.from($("design-file").files || []).forEach((file) => form.append("design_file", file));
+    Array.from($("logic-file").files || []).forEach((file) => form.append("logic_file", file));
+    return form;
+  }
+
+  async function runRequirementGapsUI() {
+    clearReqGapError();
+    $("extracted-section").classList.add("hidden");
+    $("version-section").classList.add("hidden");
+    $("report-1-section").classList.add("hidden");
+    $("report-2-section").classList.add("hidden");
+    setGapLoading(true, "Comparing uploaded artifacts and checking the standards library\u2026");
+    $("run-requirement-gaps").disabled = true;
+    try {
+      const res = await fetch("/api/requirement-gaps", { method: "POST", body: buildRequirementGapFormData() });
+      const data = await res.json();
+      if (!res.ok) {
+        showReqGapError(data.error || "Requirement gap analysis failed.");
+        return;
+      }
+      lastReport1Markdown = data.report_1_markdown || "";
+      lastReport2Markdown = data.report_2_markdown || "";
+      renderExtracted(data);
+      renderVersionComparison(data);
+      renderReport1(data);
+      renderReport2(data);
+    } catch (err) {
+      showReqGapError(`Network error: ${err}`);
+    } finally {
+      setGapLoading(false);
+      $("run-requirement-gaps").disabled = false;
+    }
+  }
+
+  function renderExtracted(data) {
+    const rows = data.extracted_requirements || [];
+    $("extracted-meta").textContent = `${rows.length} requirement(s), label(s), or rule(s) extracted automatically.`;
+    const body = $("extracted-table-body");
+    body.innerHTML = "";
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(row.document)}</td>
+        <td>${escapeHtml(row.artifact_kind)}</td>
+        <td>${escapeHtml(row.item_id)}</td>
+        <td>${escapeHtml(row.location || "")}</td>
+        <td>${escapeHtml(row.text)}</td>`;
+      body.appendChild(tr);
+    });
+    $("extracted-section").classList.remove("hidden");
+  }
+
+  function renderVersionComparison(data) {
+    const comparison = data.version_comparison;
+    if (!comparison) {
+      $("version-section").classList.add("hidden");
+      return;
+    }
+    $("version-meta").textContent =
+      `${comparison.older_document} → ${comparison.newer_document} · ` +
+      `${comparison.added.length} added · ${comparison.removed.length} removed · ${comparison.changed.length} changed · ` +
+      `${comparison.unchanged_count} unchanged.`;
+    const container = $("version-findings");
+    container.innerHTML = "";
+    [
+      ["Added requirements", comparison.added, (item) => item.newer_text],
+      ["Removed requirements", comparison.removed, (item) => item.older_text],
+      ["Changed requirements", comparison.changed, (item) => `Older: ${item.older_text} → Newer: ${item.newer_text}`],
+    ].forEach(([title, items, textOf]) => {
+      const card = document.createElement("div");
+      card.className = "feature-card open";
+      const lines = (items || []).map((item) => `<p class="evidence-cite">${escapeHtml(textOf(item))}</p>`).join("")
+        || "<p><em>None.</em></p>";
+      card.innerHTML = `
+        <div class="feature-card__header">
+          <div class="feature-card__title"><strong>${escapeHtml(title)}</strong><span>${(items || []).length} item(s)</span></div>
+        </div>
+        <div class="feature-card__body" style="display:block;">${lines}</div>`;
+      container.appendChild(card);
+    });
+    $("version-section").classList.remove("hidden");
+  }
+
+  function renderReport1(data) {
+    const report = data.report_1 || { findings: [], notes: [], finding_count: 0 };
+    $("report-1-meta").textContent =
+      `${data.artifact_count} artifact(s) · ${report.finding_count || 0} finding(s). ` +
+      ((report.notes || []).join(" "));
+    const container = $("report-1-findings");
+    container.innerHTML = "";
+    if (!report.findings || !report.findings.length) {
+      container.innerHTML = `<div class="feature-card open"><div class="feature-card__body" style="display:block;"><p>${escapeHtml((report.notes || ["No gaps identified."]).join(" "))}</p></div></div>`;
+    } else {
+      report.findings.forEach((finding) => {
+        const card = document.createElement("div");
+        card.className = "feature-card open";
+        const evidence = (finding.evidence || [])
+          .map((item) => `<p class="evidence-cite"><strong>${escapeHtml(item.artifact_kind)} / ${escapeHtml(item.document)}</strong>${item.location ? ` (${escapeHtml(item.location)})` : ""}: ${escapeHtml(item.excerpt)}</p>`)
+          .join("");
+        card.innerHTML = `
+          <div class="feature-card__header">
+            <div class="feature-card__title">
+              <strong>${escapeHtml(finding.category)}: ${escapeHtml(finding.title)}</strong>
+              <span>${escapeHtml(finding.description)}</span>
+            </div>
+            <span class="severity-pill ${SEVERITY_CLASS[finding.severity] || ""}">${escapeHtml(finding.severity)}</span>
+          </div>
+          <div class="feature-card__body" style="display:block;">
+            <p><strong>Recommendation:</strong> ${escapeHtml(finding.recommendation)}</p>
+            ${evidence}
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+    $("report-1-section").classList.remove("hidden");
+  }
+
+  function renderReport2(data) {
+    const report = data.report_2;
+    $("report-2-meta").textContent =
+      `${report.checklist_name} · ${report.covered_count} addressed · ${report.gap_count} gap(s). ` +
+      (report.disclaimer || "Readiness assessment only. This is not a compliance certification.");
+    const container = $("report-2-findings");
+    container.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "feature-card open";
+    const rows = (report.results || [])
+      .map((item) => {
+        const evidence = (item.evidence || [])
+          .map((ev) => `${escapeHtml(ev.document)}${ev.location ? ` (${escapeHtml(ev.location)})` : ""}: ${escapeHtml(ev.excerpt)}`)
+          .join("<br>");
+        return `<tr>
+          <td>${escapeHtml(item.item_id)}</td>
+          <td>${escapeHtml(item.framework || "")} ${escapeHtml(item.version || "")}</td>
+          <td>${escapeHtml(item.reference || item.title)}</td>
+          <td>${escapeHtml(item.status || "")}</td>
+          <td>${escapeHtml(item.expectation)}${evidence ? `<div class="evidence-cite">${evidence}</div>` : ""}</td>
+        </tr>`;
+      })
+      .join("");
+    card.innerHTML = `
+      <div class="feature-card__header">
+        <div class="feature-card__title">
+          <strong>${escapeHtml(report.checklist_name)}</strong>
+          <span>Domain: ${escapeHtml(report.domain_label)} · ${(report.framework_names || []).join(", ")}</span>
+        </div>
+      </div>
+      <div class="feature-card__body" style="display:block;">
+        <table class="criteria-table">
+          <thead><tr><th>ID</th><th>Framework</th><th>Reference</th><th>Status</th><th>Requirement and evidence</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    container.appendChild(card);
+    $("report-2-section").classList.remove("hidden");
+  }
+
+  function renderFrameworkOptions() {
+    const container = $("framework-options");
+    if (!container || !standardsLibrary) return;
+    const domain = (standardsLibrary.domains || []).find((item) => item.domain_id === $("gap-domain").value);
+    container.innerHTML = "";
+    if (!domain) return;
+    domain.frameworks.forEach((framework) => {
+      const label = document.createElement("label");
+      label.className = "checkbox-inline";
+      const checked = framework.default_selected ? "checked" : "";
+      const applicable = framework.selection === "applicable" ? " (applicable)" : "";
+      const versionLabel = framework.name.includes(framework.version) ? "" : ` ${framework.version}`;
+      label.innerHTML = `<input type="checkbox" value="${escapeHtml(framework.framework_id)}" ${checked} /> ${escapeHtml(framework.name)}${escapeHtml(versionLabel)}${applicable}`;
+      container.appendChild(label);
+    });
+  }
+
+  function renderLibraryBrowser() {
+    const container = $("library-browser");
+    if (!container || !standardsLibrary) return;
+    $("library-meta").textContent =
+      `Library version ${standardsLibrary.library_version}. ${standardsLibrary.disclaimer || ""}`;
+    container.innerHTML = "";
+    (standardsLibrary.domains || []).forEach((domain) => {
+      const card = document.createElement("div");
+      card.className = "feature-card open";
+      const rows = [];
+      domain.frameworks.forEach((framework) => {
+        framework.entries.forEach((entry) => {
+          rows.push(`<tr>
+            <td>${escapeHtml(entry.id)}</td>
+            <td>${escapeHtml(entry.framework)}${entry.framework.includes(entry.version) ? "" : ` ${escapeHtml(entry.version)}`}</td>
+            <td>${escapeHtml(entry.reference)}</td>
+            <td>${escapeHtml(entry.requirement)}</td>
+            <td>${escapeHtml(entry.applicability)}</td>
+            <td><a href="${escapeHtml(entry.source_url)}" target="_blank" rel="noopener">Source</a></td>
+          </tr>`);
+        });
+      });
+      card.innerHTML = `
+        <div class="feature-card__header">
+          <div class="feature-card__title"><strong>${escapeHtml(domain.label)}</strong><span>${domain.frameworks.length} framework(s)</span></div>
+        </div>
+        <div class="feature-card__body" style="display:block;">
+          <table class="criteria-table">
+            <thead><tr><th>ID</th><th>Framework</th><th>Reference</th><th>Requirement</th><th>Applicability</th><th>Source</th></tr></thead>
+            <tbody>${rows.join("")}</tbody>
+          </table>
+        </div>`;
+      container.appendChild(card);
+    });
+  }
+
+  async function loadStandardsLibrary() {
+    const res = await fetch("/api/standards-library");
+    if (!res.ok) return;
+    standardsLibrary = await res.json();
+    renderFrameworkOptions();
+    renderLibraryBrowser();
+  }
+
+  async function downloadGapExport(format) {
+    const form = buildRequirementGapFormData();
+    form.append("format", format);
+    const res = await fetch("/api/requirement-gaps/export", { method: "POST", body: form });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showReqGapError(data.error || "Export failed.");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = format === "pdf" ? "requirement-gaps.pdf" : "requirement-gaps.xlsx";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    init();
+    loadStandardsLibrary();
+  });
 })();

@@ -1,0 +1,13 @@
+{
+  "library_id": "requirement-gap-standards",
+  "library_version": "2026.12.29",
+  "assessment_kind": "readiness",
+  "disclaimer": "This library supports a readiness assessment against selected entries. It is not a compliance certification, legal opinion, or audit.",
+  "domains": [
+    "bfs.json",
+    "insurance.json",
+    "retail.json",
+    "life_science.json",
+    "cms.json"
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "domain_id": "retail",
+  "label": "Retail",
+  "frameworks": [
+    {
+      "framework_id": "pci-dss",
+      "name": "PCI DSS",
+      "version": "4.0.1",
+      "selection": "applicable",
+      "default_selected": false,
+      "applicability": "Select when the retail product stores, processes, or transmits cardholder data or sensitive authentication data.",
+      "source_url": "https://www.pcisecuritystandards.org/document_library/",
+      "entries": [
+        {
+          "id": "RET-PCI-3.5.1",
+          "framework": "PCI DSS",
+          "version": "4.0.1",
+          "reference": "Requirement 3.5.1",
+          "requirement": "A stored primary account number is made unreadable, for example by a strong one-way hash, truncation, an index token, or strong cryptography with key management.",
+          "applicability": "Applies where a primary account number is stored.",
+          "source_url": "https://www.pcisecuritystandards.org/document_library/",
+          "match_keywords": ["primary account", "card number", "pan", "truncat", "tokeniz", "encrypt"]
+        },
+        {
+          "id": "RET-PCI-8.3.6",
+          "framework": "PCI DSS",
+          "version": "4.0.1",
+          "reference": "Requirement 8.3.6",
+          "requirement": "Where a password or passphrase is an authentication factor, it meets the stated minimum length and includes both letters and numbers.",
+          "applicability": "Applies when passwords or passphrases are used as an authentication factor.",
+          "source_url": "https://www.pcisecuritystandards.org/document_library/",
+          "match_keywords": ["password", "passphrase"]
+        },
+        {
+          "id": "RET-PCI-6.4.1",
+          "framework": "PCI DSS",
+          "version": "4.0.1",
+          "reference": "Requirement 6.4.1",
+          "requirement": "Public-facing web applications are protected against known attacks, and new threats are addressed on an ongoing basis.",
+          "applicability": "Applies to public-facing web applications in scope.",
+          "source_url": "https://www.pcisecuritystandards.org/document_library/",
+          "match_keywords": ["web application", "owasp", "penetration", "vulnerability"]
+        }
+      ]
+    },
+    {
+      "framework_id": "owasp-top-10",
+      "name": "OWASP Top 10",
+      "version": "2025",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use as an application-security awareness checklist for web applications.",
+      "source_url": "https://owasp.org/Top10/",
+      "entries": [
+        {
+          "id": "RET-OWASP-A01",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A01:2025 Broken Access Control",
+          "requirement": "The application prevents users from acting outside their intended permissions.",
+          "applicability": "Applies to web applications that authorize user actions.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["access control", "authorization", "permission", "unauthorized", "role"]
+        },
+        {
+          "id": "RET-OWASP-A04",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A04:2025 Cryptographic Failures",
+          "requirement": "Sensitive data is protected with appropriate cryptography in storage and transit, and weak or missing protection is avoided.",
+          "applicability": "Applies where the application handles sensitive data.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["encrypt", "encryption", "plain text", "cryptograph", "tls", "https"]
+        },
+        {
+          "id": "RET-OWASP-A07",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A07:2025 Authentication Failures",
+          "requirement": "Authentication confirms the user's identity and resists common failures such as weak credentials and session misuse.",
+          "applicability": "Applies where users authenticate.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["authentication", "login", "password", "session", "sign in"]
+        },
+        {
+          "id": "RET-OWASP-A09",
+          "framework": "OWASP Top 10",
+          "version": "2025",
+          "reference": "A09:2025 Security Logging and Alerting Failures",
+          "requirement": "Security-relevant events are logged and can be alerted on so that failures and attacks are detectable.",
+          "applicability": "Applies to applications that need detectable security events.",
+          "source_url": "https://owasp.org/Top10/",
+          "match_keywords": ["audit log", "security log", "alert", "monitoring"]
+        }
+      ]
+    },
+    {
+      "framework_id": "dpdp",
+      "name": "Digital Personal Data Protection Act",
+      "version": "2023",
+      "selection": "applicable",
+      "default_selected": false,
+      "applicability": "Select when the product processes digital personal data of individuals in India, or processes such data outside India while offering goods or services to people in India. Commencement dates are set by notification.",
+      "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+      "entries": [
+        {
+          "id": "RET-DPDP-S5",
+          "framework": "Digital Personal Data Protection Act",
+          "version": "2023",
+          "reference": "Section 5",
+          "requirement": "A consent request is accompanied or preceded by a notice that states the personal data, the purpose, how the person can exercise rights, and how to complain to the Board.",
+          "applicability": "Applies when processing relies on consent.",
+          "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+          "match_keywords": ["privacy notice", "consent notice", "purpose of processing", "notice"]
+        },
+        {
+          "id": "RET-DPDP-S6",
+          "framework": "Digital Personal Data Protection Act",
+          "version": "2023",
+          "reference": "Section 6",
+          "requirement": "Where consent is the basis for processing, the Data Principal's consent is obtained as required by the Act, and the person can manage or withdraw that consent.",
+          "applicability": "Applies when processing relies on consent.",
+          "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+          "match_keywords": ["consent", "withdraw consent"]
+        },
+        {
+          "id": "RET-DPDP-S8-5",
+          "framework": "Digital Personal Data Protection Act",
+          "version": "2023",
+          "reference": "Section 8(5)",
+          "requirement": "Personal data in the Data Fiduciary's possession or control is protected by reasonable security safeguards to prevent a personal data breach.",
+          "applicability": "Applies to a Data Fiduciary processing personal data.",
+          "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+          "match_keywords": ["personal data", "security safeguard", "encrypt", "data breach"]
+        },
+        {
+          "id": "RET-DPDP-S8-6",
+          "framework": "Digital Personal Data Protection Act",
+          "version": "2023",
+          "reference": "Section 8(6)",
+          "requirement": "A personal data breach is intimated to the Board and to each affected Data Principal in the prescribed form and manner.",
+          "applicability": "Applies when a personal data breach occurs.",
+          "source_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023-1.pdf",
+          "match_keywords": ["data breach", "breach notification", "notify"]
+        }
+      ]
+    }
+  ]
+}

@@ -55,6 +55,10 @@ pip install -e ".[llm]"
 pip install -e ".[web]"
 # Optional: read .docx/.pdf requirements docs, and export test cases to .docx
 pip install -e ".[docs]"
+# Optional: read .xlsx logic sheets
+pip install -e ".[sheets]"
+# Optional: OCR text from PNG/JPG design uploads (also install the Tesseract engine)
+pip install -e ".[design]"
 # Optional: export generated test cases to PDF
 pip install -e ".[export]"
 # Optional: run the test suite
@@ -317,6 +321,95 @@ tab. From there you can:
 4. Optionally also run `review --source ./src` once the code exists, to
    check the acceptance criteria are actually implemented (see
    [CLI Usage](#cli-usage) above).
+
+## Requirement Gap Analysis (multiple documents)
+
+This is a separate flow from the single-document gap analysis above. Upload a
+BRD, FSD, user stories, design files, and logic sheets, choose a domain, and
+get two reports:
+
+1. **Gaps among the uploaded documents** — missing coverage (a requirement
+   mentioned in one document but missing in another), inconsistencies,
+   contradictory statements, duplicate requirements, and missing sections
+   expected for that document type. Each finding cites the source documents.
+2. **Standards readiness assessment** for the domain and frameworks selected
+   for the run. The checklist is the controlled library in
+   `src/reviewer_agent/standards_library/`. Each entry has an ID, framework
+   and version, reference, paraphrased requirement, applicability, and source
+   link. The report is not a compliance certification. Applicable frameworks
+   are assessed only when selected.
+
+Report 1 classifies gaps as Missing, Partial, Ambiguous, or Conflicting.
+Duplicate requirements and missing sections stay in that same report.
+Each finding cites the source document and a page, section, sheet and row,
+or design frame.
+
+The run also shows the requirements extracted automatically from every
+upload. You can mark two uploads as an older and a newer version of the same
+document and see added, removed, and changed requirements. Excel and PDF
+downloads contain the same gap report.
+
+Report 1 needs at least two artifacts. Reports 2 and 3 can run on whatever
+set was uploaded.
+
+### Domain dropdown
+
+- BFS — PCI DSS, ISO/IEC 27001, and applicable RBI digital-payment directions
+- Insurance — applicable IRDAI guidelines and ISO/IEC 27001
+- Retail — PCI DSS, OWASP Top 10, and applicable privacy requirements
+- Life Science — GAMP 5, 21 CFR Part 11, EU GMP Annex 11, and ALCOA+
+- CMS — OWASP ASVS, OWASP Top 10, WCAG 2.2, and Core Web Vitals
+
+The web UI can browse the library. Add a domain by adding a JSON file and
+listing it in `standards_library/manifest.json`.
+
+### What each upload accepts
+
+- **BRD, FSD, user stories:** `.md`, `.txt`, `.docx`, `.pdf`
+- **Design files:** PDF, PNG/JPG, plain text, or a JSON export. Visible text
+  and labels are extracted from the upload. A Figma URL is optional and is
+  used only when `FIGMA_ACCESS_TOKEN` or `FIGMA_TOKEN` is already configured.
+  Uploads work without a token. PNG/JPG text extraction needs the `design`
+  extra and the Tesseract OCR engine.
+- **Logic sheets:** `.csv` and `.xlsx`, read as structured rules (columns
+  such as rule id, field, condition, and outcome), not as Markdown.
+
+```bash
+pip install -e ".[web,docs,sheets,design]"
+reviewer-agent serve
+```
+
+In the web UI, open **Requirement Gap Analysis**, click **Load sample set**,
+optionally click **Load sample versions**, choose a domain, and run the
+analysis.
+
+CLI:
+
+```bash
+reviewer-agent requirement-gaps --sample --sample-versions --domain bfs --output-dir ./gap-out
+```
+
+```bash
+reviewer-agent requirement-gaps \
+    --brd brd.md --fsd fsd.md --stories stories.md \
+    --design design_export.json --logic logic_sheet.xlsx \
+    --older brd_v1.md --newer brd.md --version-kind brd \
+    --domain bfs --framework iso-27001 --framework pci-dss --output-dir ./gap-out
+```
+
+`--sample` loads `examples/requirement_gap/`. The sample set is a small
+retail-banking pack with intentional gaps: a duplicated password rule, a
+daily-limit conflict, a missing email notification, a design label that the
+stories never mention, and BRD sections that the sample BRD leaves out.
+
+The output directory also receives `requirement-gaps.xlsx` and
+`requirement-gaps.pdf`. Mark two uploads with `--older` and `--newer` to
+list added, removed, and changed requirements.
+
+Heuristic analysis produces the findings. If you pass `--use-llm` and an API
+key is already configured, the tool may add a note only when it cites
+library entry IDs from the selected frameworks. If the LLM call fails, the
+heuristic reports are still returned.
 
 ## Running tests
 

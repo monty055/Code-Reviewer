@@ -1,0 +1,78 @@
+{
+  "domain_id": "insurance",
+  "label": "Insurance",
+  "frameworks": [
+    {
+      "framework_id": "irdai-ics",
+      "name": "IRDAI Information and Cyber Security Guidelines",
+      "version": "2023",
+      "selection": "applicable",
+      "default_selected": false,
+      "applicability": "Select for insurers, insurance intermediaries, and the Insurance Information Bureau of India covered by the 24 April 2023 guidelines.",
+      "source_url": "https://irdai.gov.in/documents/37343/366029/IRDAI%20CS%20Guidelines%202023.pdf/81730785-1f51-977b-5a92-d9cfd7eb2cd6?download=true",
+      "entries": [
+        {
+          "id": "INS-IRDAI-1.3.2",
+          "framework": "IRDAI Information and Cyber Security Guidelines",
+          "version": "2023",
+          "reference": "Section 1.3, principle 2",
+          "requirement": "Users are uniquely identifiable, and access is authorized individually according to business need, with strong authentication and a reliable audit trail.",
+          "applicability": "Applies to users who access the organization's information assets.",
+          "source_url": "https://irdai.gov.in/documents/37343/366029/IRDAI%20CS%20Guidelines%202023.pdf/81730785-1f51-977b-5a92-d9cfd7eb2cd6?download=true",
+          "match_keywords": ["authentication", "authorization", "uniquely", "role", "login", "password"]
+        },
+        {
+          "id": "INS-IRDAI-1.3.3",
+          "framework": "IRDAI Information and Cyber Security Guidelines",
+          "version": "2023",
+          "reference": "Section 1.3, principle 3",
+          "requirement": "Systems keep audit trails that identify users and IT assets and record security-related events.",
+          "applicability": "Applies to systems that handle the organization's information assets.",
+          "source_url": "https://irdai.gov.in/documents/37343/366029/IRDAI%20CS%20Guidelines%202023.pdf/81730785-1f51-977b-5a92-d9cfd7eb2cd6?download=true",
+          "match_keywords": ["audit trail", "audit log", "security event"]
+        },
+        {
+          "id": "INS-IRDAI-1.3.1",
+          "framework": "IRDAI Information and Cyber Security Guidelines",
+          "version": "2023",
+          "reference": "Section 1.3, principle 1",
+          "requirement": "Information assets are protected at a level that matches their value and the risk of loss, covering confidentiality, integrity, and availability.",
+          "applicability": "Applies to information assets used for business purposes.",
+          "source_url": "https://irdai.gov.in/documents/37343/366029/IRDAI%20CS%20Guidelines%202023.pdf/81730785-1f51-977b-5a92-d9cfd7eb2cd6?download=true",
+          "match_keywords": ["confidential", "integrity", "availability", "encrypt", "personal data"]
+        }
+      ]
+    },
+    {
+      "framework_id": "iso-27001",
+      "name": "ISO/IEC 27001",
+      "version": "2022",
+      "selection": "core",
+      "default_selected": true,
+      "applicability": "Use when the organization is assessing information security management for the product.",
+      "source_url": "https://www.iso.org/standard/27001",
+      "entries": [
+        {
+          "id": "INS-ISO27001-CL4-10",
+          "framework": "ISO/IEC 27001",
+          "version": "2022",
+          "reference": "Clauses 4 to 10",
+          "requirement": "An information security management system is established, implemented, maintained, and continually improved. A conformity claim does not exclude the requirements in Clauses 4 to 10.",
+          "applicability": "Applies when the organization claims or prepares an information security management system against this standard.",
+          "source_url": "https://webstore.iec.ch/en/publication/79694",
+          "match_keywords": ["information security", "isms", "security policy", "risk assessment"]
+        },
+        {
+          "id": "INS-ISO27001-CIA",
+          "framework": "ISO/IEC 27001",
+          "version": "2022",
+          "reference": "ISO/IEC 27001:2022 overview of confidentiality, integrity, and availability",
+          "requirement": "Information the organization holds is protected for confidentiality, integrity, and availability.",
+          "applicability": "Applies to information handled by the product.",
+          "source_url": "https://www.iso.org/standard/27001",
+          "match_keywords": ["confidential", "integrity", "availability", "encrypt", "personal data"]
+        }
+      ]
+    }
+  ]
+}
