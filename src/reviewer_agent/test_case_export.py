@@ -16,6 +16,7 @@ import csv
 import io
 import json as _json
 from datetime import datetime, timezone
+from xml.sax.saxutils import escape
 
 from .test_case_models import TestCase, TestCaseSuite
 
@@ -185,7 +186,8 @@ def render_pdf(suite: TestCaseSuite) -> bytes:
 
     def cell(text: str, header: bool = False) -> Paragraph:
         style = header_style if header else cell_style
-        return Paragraph(text.replace("\n", "<br/>"), style)
+        # Paragraph parses markup, so escape document text first.
+        return Paragraph(escape(text).replace("\n", "<br/>"), style)
 
     data = [[cell(col, header=True) for col in _COLUMNS]]
     for tc in suite.test_cases:
@@ -209,7 +211,7 @@ def render_pdf(suite: TestCaseSuite) -> bytes:
     subtitle_style = styles["Normal"]
     elements = [
         Paragraph("Generated Test Cases", title_style),
-        Paragraph(f"Requirements document: {suite.requirements_source}", subtitle_style),
+        Paragraph(f"Requirements document: {escape(suite.requirements_source)}", subtitle_style),
         Paragraph(
             f"Total test cases: {len(suite.test_cases)} · Ready: {suite.ready_count} "
             f"({suite.readiness_score:.0%})",

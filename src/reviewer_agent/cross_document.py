@@ -184,6 +184,7 @@ def _spans_documents(items: list[ExtractedItem], internal: bool) -> bool:
 def _constraint_contradictions(artifacts, internal):
     grouped: dict[str, list[tuple[ExtractedItem, str]]] = defaultdict(list)
     labels = {key: label for key, label, _pattern in _CONSTRAINTS}
+    matched: dict[str, set[int]] = defaultdict(set)
     for artifact in artifacts:
         if artifact.kind == ArtifactKind.DESIGN:
             continue
@@ -193,6 +194,7 @@ def _constraint_contradictions(artifacts, internal):
                 if match:
                     value = next(group for group in match.groups() if group)
                     value = _normalize_number(value)
+                    matched[key].add(id(item))
                     if not any(i.document == item.document and v == value for i, v in grouped[key]):
                         grouped[key].append((item, value))
 
@@ -205,7 +207,7 @@ def _constraint_contradictions(artifacts, internal):
             a.document != b.document and va != vb for a, va in hits for b, vb in hits
         ):
             continue
-        used.update(id(item) for item, _v in hits)
+        used.update(matched[key])
         where = f"'{artifacts[0].filename}' states" if internal else "The uploaded documents state"
         findings.append(
             CrossDocFinding(

@@ -261,3 +261,14 @@ def test_report_1_needs_two_artifacts_but_report_2_can_run_on_one():
     assert any("at least two" in note for note in bundle.cross_document.notes)
     assert bundle.standards.checklist_name == "Standards library 2026.12.29.2: Insurance"
     assert bundle.standards.results
+
+
+def test_repeated_statement_does_not_duplicate_a_conflict():
+    bundle = run_requirement_gap_analysis(load_sample_artifacts(EXAMPLES), domain_id="bfs")
+    conflicts = [
+        finding.title
+        for finding in bundle.cross_document.findings
+        if finding.category.value == "Conflicting"
+        and any("characters" in evidence.excerpt for evidence in finding.evidence)
+    ]
+    assert conflicts == ["Conflicting minimum password length"]

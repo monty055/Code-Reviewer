@@ -64,3 +64,15 @@ def test_render_pdf_produces_pdf_bytes():
     suite = _build_suite()
     data = render_pdf(suite)
     assert data[:5] == b"%PDF-"
+
+
+def test_render_pdf_keeps_markup_characters_as_text():
+    pytest.importorskip("reportlab")
+    pypdf = pytest.importorskip("pypdf")
+    suite = _build_suite()
+    suite.requirements_source = "R&D <spec>.md"
+    suite.test_cases[0].title = "Use <b> & <id>"
+    reader = pypdf.PdfReader(io.BytesIO(render_pdf(suite)))
+    text = "".join("".join(page.extract_text().split()) for page in reader.pages)
+    assert "R&D<spec>.md" in text
+    assert "Use<b>&<id>" in text
