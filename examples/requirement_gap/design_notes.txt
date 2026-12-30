@@ -1,0 +1,10 @@
+Login screen
+Email
+Password
+Sign in
+Forgot password
+
+Funds Transfer screen
+Amount
+Beneficiary
+Transfer

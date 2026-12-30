@@ -1,0 +1,194 @@
+{
+  "framework_id": "iso-27001",
+  "id_prefix": "ISO27001",
+  "name": "ISO/IEC 27001",
+  "version": "2022",
+  "applicability": "Selected Annex A controls that a BRD or FSD commonly addresses. Control numbers and titles follow the UK Gambling Commission's public summary of ISO/IEC 27001:2022 Annex A. ISO sets no numeric thresholds for these controls.",
+  "source_url": "https://www.iso.org/standard/27001",
+  "entries": [
+    {
+      "key": "A.5.15",
+      "reference": "Annex A 5.15 Access control",
+      "title": "Access control",
+      "requirement": "Define rules that control logical access to information and related assets according to business and security needs.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted"
+      ],
+      "partial_keywords": [
+        "access rights|permissions"
+      ]
+    },
+    {
+      "key": "A.5.16",
+      "reference": "Annex A 5.16 Identity management",
+      "title": "Identity management",
+      "requirement": "Manage the full life cycle of identities, from creation through change to removal, with each identity tied to one user or service.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "identity management|identities + lifecycle|life cycle|creat*|deactivat*",
+        "identity lifecycle|identity life cycle|user lifecycle|joiner mover leaver|user provisioning|deprovision*|de provision*|scim|identity provider|idp",
+        "unique* + user id*|userid*|user identifier*|username*|user name*|login id*|account id*|identit*",
+        "no shared account*|shared accounts are prohibited|shared accounts shall not|prohibit* shared|generic accounts|shared login*|one account per user"
+      ],
+      "partial_keywords": [
+        "user management|user administration"
+      ]
+    },
+    {
+      "key": "A.5.17",
+      "reference": "Annex A 5.17 Authentication information",
+      "title": "Authentication information",
+      "requirement": "Control how authentication information such as passwords and secrets is allocated and managed.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "password policy|password management|credential management|secret* management|secrets vault|key vault|password vault|credential rotation|rotate* credential*|temporary password*|initial password*",
+        "password*|credential*|secret* + hash*|salt*|rotat*|minimum|at least|expir*|never be stored|not be stored|securely"
+      ],
+      "partial_keywords": [
+        "password*|credential*"
+      ]
+    },
+    {
+      "key": "A.5.18",
+      "reference": "Annex A 5.18 Access rights",
+      "title": "Access rights",
+      "requirement": "Provision, review, modify, and remove access rights in line with the access control policy.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "access review*|access recertification|recertif*|user access review*|access revocation|access provisioning|offboarding",
+        "revok*|revoc*|review*|remov*|grant*|provision*|approv* + access rights|user access|access to the system|permissions"
+      ],
+      "partial_keywords": [
+        "access rights"
+      ]
+    },
+    {
+      "key": "A.8.2",
+      "reference": "Annex A 8.2 Privileged access rights",
+      "title": "Privileged access rights",
+      "requirement": "Restrict and manage the allocation and use of privileged access rights.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "privileged access|privileged user*|privileged account*|privileged role*|pam|just in time access|break glass",
+        "admin*|administrator*|superuser*|root + access|rights|privilege*|account* + restrict*|limit*|approv*|control*|only"
+      ],
+      "partial_keywords": [
+        "admin role|administrator role"
+      ]
+    },
+    {
+      "key": "A.8.3",
+      "reference": "Annex A 8.3 Information access restriction",
+      "title": "Information access restriction",
+      "requirement": "Restrict access to information and related assets according to the access control policy.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "object level authori*|record level access|row level security|data level access|field level access|idor|bola|record ownership|data segregation|tenant isolation",
+        "only + own|their own + data|record*|account*|order*|profile*|claim*|polic*|information",
+        "restrict* + access + data|record*|information|field*",
+        "data masking|mask* data|field masking"
+      ],
+      "partial_keywords": [
+        "confidential data"
+      ]
+    },
+    {
+      "key": "A.8.5",
+      "reference": "Annex A 8.5 Secure authentication",
+      "title": "Secure authentication",
+      "requirement": "Implement secure authentication technologies and procedures based on access restrictions and the access control policy.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*",
+        "single sign on|sso|saml|openid connect|oidc|oauth*",
+        "secure authentication|authentication mechanism*|biometric authentication|passwordless",
+        "password policy|password complexity|password strength",
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password",
+        "one time password|one time passcode|one time code|otp|totp"
+      ],
+      "partial_keywords": [
+        "authenticat*"
+      ]
+    },
+    {
+      "key": "A.8.13",
+      "reference": "Annex A 8.13 Information backup",
+      "title": "Information backup",
+      "requirement": "Maintain and regularly test backup copies of information, software, and systems under an agreed backup policy.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "backup*|back up*|backed up + data*|database*|daily|weekly|nightly|hourly|incremental|full|restor*|recover*|test*|schedul*|retain*|retention|offsite|off site|system|record*",
+        "disaster recovery|rpo|rto|recovery point objective|recovery time objective"
+      ],
+      "partial_keywords": [
+        "backup*"
+      ]
+    },
+    {
+      "key": "A.8.15",
+      "reference": "Annex A 8.15 Logging",
+      "title": "Logging",
+      "requirement": "Produce, store, protect, and analyze logs that record activities, exceptions, faults, and other relevant events.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*",
+        "logs + produc*|stor*|retain*|protect*|analy*|review*|centrali*",
+        "log|logs|logged|logging|record* + security event*|failed login*|access attempt*|login attempt*|user activit*|admin* action*|every change|all changes"
+      ],
+      "partial_keywords": [
+        "logging"
+      ]
+    },
+    {
+      "key": "A.8.17",
+      "reference": "Annex A 8.17 Clock synchronisation",
+      "title": "Clock synchronisation",
+      "requirement": "Synchronize the clocks of information processing systems to approved time sources.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "synchroni* + clock*|time source*",
+        "clock synchroni*|time synchroni*|ntp|network time protocol|synchroni*ed clock*|synchroni* clocks|time server"
+      ],
+      "partial_keywords": [
+        "utc timestamp*|timestamps in utc"
+      ]
+    },
+    {
+      "key": "A.8.24",
+      "reference": "Annex A 8.24 Use of cryptography",
+      "title": "Use of cryptography",
+      "requirement": "Define and implement rules for effective use of cryptography, including cryptographic key management.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "encrypt*|cryptograph*|aes 128|aes 256|aes128|aes256|aes|tls|hsm|key management service|kms",
+        "data at rest|data in transit + protect*|secur*",
+        "key management|key rotation"
+      ],
+      "partial_keywords": [
+        "data protection"
+      ]
+    },
+    {
+      "key": "A.8.26",
+      "reference": "Annex A 8.26 Application security requirements",
+      "title": "Application security requirements",
+      "requirement": "Identify, specify, and approve information security requirements when developing or acquiring applications.",
+      "source_url": "https://www.gamblingcommission.gov.uk/policy/remote-gambling-and-software-technical-standards/4-remote-gambling-and-software-technical-standards-rts-security-requirements",
+      "match_keywords": [
+        "application security|security requirements|secure sdlc|secure development|secure coding|threat model*|owasp|asvs|penetration test*|security testing",
+        "sql injection|injection attack*|command injection|prevent* injection|parameteri*ed quer*|parameteri*ed|prepared statement*|input saniti*|saniti*e* input|saniti*e* user input|output encoding|cross site scripting|xss"
+      ],
+      "partial_keywords": [
+        "information security"
+      ]
+    }
+  ]
+}

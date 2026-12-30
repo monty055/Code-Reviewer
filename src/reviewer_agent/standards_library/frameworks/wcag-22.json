@@ -1,0 +1,203 @@
+{
+  "framework_id": "wcag-22",
+  "id_prefix": "WCAG",
+  "name": "WCAG 2.2",
+  "version": "2.2",
+  "applicability": "Use when assessing web content accessibility.",
+  "source_url": "https://www.w3.org/TR/WCAG22/",
+  "entries": [
+    {
+      "key": "1.1.1",
+      "reference": "Success Criterion 1.1.1 Non-text Content (Level A)",
+      "title": "Non-text Content",
+      "requirement": "Give non-text content a text alternative that serves the same purpose, subject to the listed exceptions.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#non-text-content",
+      "match_keywords": [
+        "alt text|alternative text|alt attribute*|text alternative*|text equivalent*|image description*"
+      ],
+      "partial_keywords": [
+        "screen reader*"
+      ]
+    },
+    {
+      "key": "1.3.1",
+      "reference": "Success Criterion 1.3.1 Info and Relationships (Level A)",
+      "title": "Info and Relationships",
+      "requirement": "Make structure and relationships conveyed visually also programmatically determinable or available in text.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#info-and-relationships",
+      "match_keywords": [
+        "semantic html|semantic markup|semantic structure|heading structure|heading hierarchy|heading level*|table header*|landmark*|programmatically determin*"
+      ],
+      "partial_keywords": [
+        "aria"
+      ]
+    },
+    {
+      "key": "1.4.3",
+      "reference": "Success Criterion 1.4.3 Contrast (Minimum) (Level AA)",
+      "title": "Contrast (Minimum)",
+      "requirement": "Text and images of text have a contrast ratio of at least 4.5:1, or 3:1 for large text.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#contrast-minimum",
+      "match_keywords": [
+        "contrast ratio|color contrast|colour contrast|text contrast|minimum contrast",
+        "contrast + 4.5|3:1|wcag|text"
+      ],
+      "partial_keywords": [
+        "contrast"
+      ],
+      "threshold": {
+        "label": "at least 4.5:1",
+        "kind": "ratio",
+        "op": "min",
+        "value": 4.5,
+        "required": true
+      }
+    },
+    {
+      "key": "1.4.4",
+      "reference": "Success Criterion 1.4.4 Resize Text (Level AA)",
+      "title": "Resize Text",
+      "requirement": "Text can be resized up to 200 percent without assistive technology and without loss of content or functionality.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#resize-text",
+      "match_keywords": [
+        "text resiz*|resize text|resizing text|text scaling|font scaling",
+        "zoom* + 200|text|font*",
+        "text|font* + resiz*|enlarg*|scal*|increas* + 200|loss"
+      ],
+      "partial_keywords": [
+        "zoom"
+      ],
+      "threshold": {
+        "label": "up to 200%",
+        "kind": "percent",
+        "op": "min",
+        "value": 200,
+        "required": true
+      }
+    },
+    {
+      "key": "1.4.10",
+      "reference": "Success Criterion 1.4.10 Reflow (Level AA)",
+      "title": "Reflow",
+      "requirement": "Content reflows without two-dimensional scrolling at a width of 320 CSS pixels (or a height of 256 CSS pixels for horizontal scrolling).",
+      "source_url": "https://www.w3.org/TR/WCAG22/#reflow",
+      "match_keywords": [
+        "reflow|horizontal scroll*|two dimensional scroll*",
+        "320 + pixel*|px|css"
+      ],
+      "partial_keywords": [
+        "responsive design|responsive layout"
+      ]
+    },
+    {
+      "key": "1.4.11",
+      "reference": "Success Criterion 1.4.11 Non-text Contrast (Level AA)",
+      "title": "Non-text Contrast",
+      "requirement": "User interface components and meaningful graphics have a contrast ratio of at least 3:1 against adjacent colors.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+      "match_keywords": [
+        "non text contrast",
+        "contrast + icon*|component*|control*|graphic*|border*|button*|ui"
+      ],
+      "threshold": {
+        "label": "at least 3:1",
+        "kind": "ratio",
+        "op": "min",
+        "value": 3,
+        "required": true
+      }
+    },
+    {
+      "key": "2.1.1",
+      "reference": "Success Criterion 2.1.1 Keyboard (Level A)",
+      "title": "Keyboard",
+      "requirement": "All functionality is operable through a keyboard interface.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#keyboard",
+      "match_keywords": [
+        "keyboard + access*|navigat*|operab*|only|without a mouse|without mouse|support*|tab*",
+        "without a mouse|tab order|tab navigation"
+      ]
+    },
+    {
+      "key": "2.4.7",
+      "reference": "Success Criterion 2.4.7 Focus Visible (Level AA)",
+      "title": "Focus Visible",
+      "requirement": "Keyboard-operable interfaces show a visible keyboard focus indicator.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#focus-visible",
+      "match_keywords": [
+        "focus indicator*|visible focus|focus visible|focus state*|focus outline*|focus ring*|focus style*"
+      ],
+      "partial_keywords": [
+        "keyboard focus"
+      ]
+    },
+    {
+      "key": "2.5.8",
+      "reference": "Success Criterion 2.5.8 Target Size (Minimum) (Level AA)",
+      "title": "Target Size (Minimum)",
+      "requirement": "Pointer targets are at least 24 by 24 CSS pixels, unless an exception such as sufficient spacing applies.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#target-size-minimum",
+      "match_keywords": [
+        "target size*|pointer target*|touch target*|tap target*|click target*|hit area*|clickable area*"
+      ],
+      "threshold": {
+        "label": "at least 24 CSS pixels",
+        "kind": "pixels",
+        "op": "min",
+        "value": 24,
+        "required": true
+      }
+    },
+    {
+      "key": "3.3.1",
+      "reference": "Success Criterion 3.3.1 Error Identification (Level A)",
+      "title": "Error Identification",
+      "requirement": "When an input error is detected automatically, identify the item in error and describe the error in text.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#error-identification",
+      "match_keywords": [
+        "error*|validation + identif*|describ*|inline|in text|text|field*|associat*|announc* + form*|field*|input*|validation"
+      ],
+      "partial_keywords": [
+        "validation message*|error message*"
+      ]
+    },
+    {
+      "key": "3.3.2",
+      "reference": "Success Criterion 3.3.2 Labels or Instructions (Level A)",
+      "title": "Labels or Instructions",
+      "requirement": "Provide labels or instructions when content requires user input.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#labels-or-instructions",
+      "match_keywords": [
+        "form label*|field label*|input label*|visible label*|accessible label*",
+        "label*|instruction* + form*|input*|field* + every|each|all|associat*|visible|clear|provid*"
+      ]
+    },
+    {
+      "key": "3.3.8",
+      "reference": "Success Criterion 3.3.8 Accessible Authentication (Minimum) (Level AA)",
+      "title": "Accessible Authentication (Minimum)",
+      "requirement": "Authentication does not require a cognitive function test unless an alternative or assistance mechanism is available.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#accessible-authentication-minimum",
+      "match_keywords": [
+        "accessible authentication|cognitive function|cognitive test*",
+        "password manager*|paste|pasting|autofill + password*|login|authentication|allow*|support*"
+      ],
+      "partial_keywords": [
+        "passkey*"
+      ]
+    },
+    {
+      "key": "4.1.2",
+      "reference": "Success Criterion 4.1.2 Name, Role, Value (Level A)",
+      "title": "Name, Role, Value",
+      "requirement": "User interface components expose their name, role, states, and values to assistive technology.",
+      "source_url": "https://www.w3.org/TR/WCAG22/#name-role-value",
+      "match_keywords": [
+        "accessible name*|name role value|aria label*|aria attribute*|aria role*|wai aria|aria state*|assistive technolog*"
+      ],
+      "partial_keywords": [
+        "aria|screen reader*"
+      ]
+    }
+  ]
+}

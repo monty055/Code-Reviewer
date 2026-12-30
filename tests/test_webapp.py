@@ -30,6 +30,10 @@ def test_index_page_loads(client):
     resp = client.get("/")
     assert resp.status_code == 200
     assert b"Source Code Reviewer Agent" in resp.data
+    assert b"Requirement Gap Analysis" in resp.data
+    assert b">BFS<" in resp.data
+    assert b">CMS<" in resp.data
+    assert b"Standards library" in resp.data
 
 
 def test_status_endpoint(client):
@@ -181,6 +185,109 @@ def test_review_with_folder_and_zip_combined(client):
     assert resp.status_code == 200
     body = resp.get_json()
     assert body["file_count"] == 2
+
+
+def test_requirement_gap_sample_returns_both_reports_and_extracted_list(client):
+    resp = client.post(
+        "/api/requirement-gaps",
+        data={"use_sample_set": "true", "use_sample_versions": "true", "domain": "bfs"},
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["report_1"]["finding_count"] > 0
+    assert data["report_2"]["checklist_name"] == "Standards library 2026.12.29.2: BFS"
+    assert "report_3" not in data
+    assert data["extracted_requirements"]
+    assert data["extracted_requirements"][0]["location"]
+    assert data["version_comparison"]["changed"]
+    assert any(
+        change["older_text"] == "Daily transfer limit is 3000."
+        and change["newer_text"] == "Daily transfer limit is 5000."
+        for change in data["version_comparison"]["changed"]
+    )
+    current_docs = {item["document"] for item in data["extracted_requirements"]}
+    assert "brd.md" in current_docs
+    assert "brd_v1.md" not in current_docs
+    conflict_docs = {
+        evidence["document"]
+        for finding in data["report_1"]["findings"]
+        if finding["title"] == "Conflicting daily transfer limit"
+        for evidence in finding["evidence"]
+    }
+    assert "brd_v1.md" not in conflict_docs
+    categories = {finding["category"] for finding in data["report_1"]["findings"]}
+    assert "Missing" in categories or "Partial" in categories
+    assert "Conflicting" in categories
+    assert "Ambiguous" in categories
+    assert "Duplicate" in categories
+    assert "Missing section" in categories
+    assert data["quality"]["scores"]
+    assert data["quality"]["scores"][0]["reasons"]
+    assert data["test_scenarios"]["scenarios"]
+    assert data["traceability"]["rows"]
+    assert data["nfr_report"]["categories"]
+    assert {item["category"] for item in data["nfr_report"]["categories"]} >= {
+        "Security",
+        "Performance and scalability",
+        "Availability and reliability",
+        "Accessibility",
+        "Usability",
+        "Browser and device compatibility",
+        "Backup and disaster recovery",
+        "Data privacy",
+        "Logging and monitoring",
+        "Maintainability",
+    }
+
+
+def test_requirement_gap_standards_report_changes_with_domain(client):
+    bfs = client.post("/api/requirement-gaps", data={"use_sample_set": "true", "domain": "bfs"}).get_json()
+    cms = client.post("/api/requirement-gaps", data={"use_sample_set": "true", "domain": "cms"}).get_json()
+    assert bfs["report_2"]["checklist_name"] != cms["report_2"]["checklist_name"]
+    assert bfs["report_2"]["results"][0]["item_id"].startswith("BFS-")
+    assert cms["report_2"]["results"][0]["item_id"].startswith("CMS-")
+    library = client.get("/api/standards-library").get_json()
+    assert library["library_version"] == "2026.12.29.2"
+    assert {domain["domain_id"] for domain in library["domains"]} == {
+        "bfs",
+        "insurance",
+        "retail",
+        "life_science",
+        "cms",
+    }
+
+
+def test_requirement_gap_excel_and_pdf_export(client):
+    excel = client.post("/api/requirement-gaps/export", data={"use_sample_set": "true", "domain": "bfs", "format": "xlsx"})
+    pdf = client.post("/api/requirement-gaps/export", data={"use_sample_set": "true", "domain": "bfs", "format": "pdf"})
+    assert excel.status_code == 200
+    assert excel.data[:2] == b"PK"
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(io.BytesIO(excel.data))
+    assert "Traceability matrix" in workbook.sheetnames
+    assert "Security and NFR" in workbook.sheetnames
+    assert pdf.status_code == 200
+    assert pdf.data.startswith(b"%PDF-")
+
+
+def test_requirement_gap_reads_uploaded_csv_logic_sheet(client):
+    csv_bytes = (
+        b"rule_id,field,condition,outcome\n"
+        b"R-01,password,length < 8,reject login\n"
+    )
+    resp = client.post(
+        "/api/requirement-gaps",
+        data={
+            "domain": "retail",
+            "brd_file": (io.BytesIO(b"## Login\n\n- Password must be at least 8 characters.\n"), "brd.md"),
+            "logic_file": (io.BytesIO(csv_bytes), "rules.csv"),
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert any(row["item_kind"] == "rule" for row in data["extracted_requirements"])
+    assert data["artifact_count"] == 2
 
 
 def test_gap_analysis_endpoint(client):

@@ -1,0 +1,7 @@
+rule_id,field,condition,outcome
+R-01,password,length < 8,reject login
+R-02,login_attempts,failed attempts >= 5,lock account
+R-03,daily_transfer_limit,amount would exceed 5000,reject transfer
+R-04,otp,transfer amount >= 1000,require one-time password
+R-05,email_notification,transfer succeeds,send email notification
+R-06,beneficiary_name,name is blank,reject transfer

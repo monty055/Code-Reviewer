@@ -1,0 +1,199 @@
+{
+  "framework_id": "pci-dss",
+  "id_prefix": "PCI",
+  "name": "PCI DSS",
+  "version": "4.0.1",
+  "applicability": "Select when the retail product stores, processes, or transmits cardholder data or sensitive authentication data.",
+  "source_url": "https://www.pcisecuritystandards.org/document_library/",
+  "entries": [
+    {
+      "key": "3.3.1",
+      "reference": "Requirement 3.3.1",
+      "title": "No sensitive authentication data after authorization",
+      "requirement": "Do not store sensitive authentication data (such as the card verification code or PIN) after authorization, even if encrypted.",
+      "match_keywords": [
+        "cvv*|cvc*|card verification|sensitive authentication data|track data|pin block + not|never|no|discard*|purg*|unrecoverable|prohibit*|without stor*"
+      ],
+      "partial_keywords": [
+        "cvv*|sensitive authentication data"
+      ]
+    },
+    {
+      "key": "3.4.1",
+      "reference": "Requirement 3.4.1",
+      "title": "Mask displayed PAN",
+      "requirement": "Mask the PAN when displayed, showing at most the BIN and the last four digits unless a person has a legitimate business need.",
+      "match_keywords": [
+        "pan|primary account number*|card number*|cardholder data|card data|credit card*|payment card*|account data + mask*|redact*|last four|last 4|truncat*"
+      ],
+      "partial_keywords": [
+        "masking"
+      ]
+    },
+    {
+      "key": "3.5.1",
+      "reference": "Requirement 3.5.1",
+      "title": "Stored PAN unreadable",
+      "requirement": "Render stored PAN unreadable using a strong one-way hash, truncation, index tokens, or strong cryptography.",
+      "match_keywords": [
+        "pan|primary account number*|card number*|cardholder data|card data|credit card*|payment card*|account data + encrypt*|tokeni*|hash*|truncat*|unreadable|vault*"
+      ],
+      "partial_keywords": [
+        "tokeni*ation"
+      ]
+    },
+    {
+      "key": "4.2.1",
+      "reference": "Requirement 4.2.1",
+      "title": "Protect PAN in transit",
+      "requirement": "Protect PAN sent over open, public networks with strong cryptography and security protocols, accepting only trusted keys and valid certificates.",
+      "match_keywords": [
+        "pan|primary account number*|card number*|cardholder data|card data|credit card*|payment card*|account data|payment* + tls|https|ssl|transport layer security|hsts|in transit|during transmission|transmitted|public network*"
+      ],
+      "partial_keywords": [
+        "tls|https|ssl|transport layer security|hsts"
+      ]
+    },
+    {
+      "key": "6.4.2",
+      "reference": "Requirement 6.4.2",
+      "title": "Automated web attack protection",
+      "requirement": "Deploy an automated solution in front of public-facing web applications that continually detects and prevents web attacks, generates audit logs, and blocks or alerts. Replaces 6.4.1 after 31 March 2025.",
+      "match_keywords": [
+        "web application firewall|waf|waap|web application and api protection",
+        "web attack*|web based attack* + detect*|prevent*|block*"
+      ],
+      "partial_keywords": [
+        "firewall"
+      ]
+    },
+    {
+      "key": "6.4.3",
+      "reference": "Requirement 6.4.3",
+      "title": "Payment page scripts",
+      "requirement": "Confirm that every script run in the consumer's browser on payment pages is authorized, assure its integrity, and keep an inventory with a justification for each.",
+      "match_keywords": [
+        "subresource integrity|sub resource integrity|script inventory|payment page script*|script integrity",
+        "script*|javascript + payment page*|checkout + authori*|integrity|inventory|content security policy"
+      ],
+      "partial_keywords": [
+        "content security policy|csp"
+      ]
+    },
+    {
+      "key": "7.2.2",
+      "reference": "Requirement 7.2.2",
+      "title": "Least-privilege access",
+      "requirement": "Assign access, including privileged access, by job classification and function and with the least privilege needed.",
+      "applicability": "Applies to workforce and system users in PCI scope; it does not apply to consumer (cardholder) accounts.",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted"
+      ]
+    },
+    {
+      "key": "8.2.8",
+      "reference": "Requirement 8.2.8",
+      "title": "Idle session re-authentication",
+      "requirement": "Require re-authentication when a user session has been idle for more than 15 minutes.",
+      "applicability": "Applies to workforce and system users in PCI scope; it does not apply to consumer (cardholder) accounts.",
+      "match_keywords": [
+        "session timeout|idle timeout|inactivity timeout|session time out|idle time out|auto logout|automatic logout|auto logoff",
+        "inactiv*|idle + logout|log out|logged out|sign out|signed out|terminat*|expir*|timeout|end|ends|ended|re authenticat*|reauthenticat*"
+      ],
+      "threshold": {
+        "label": "15 minutes or less",
+        "kind": "duration",
+        "op": "max",
+        "value": 900,
+        "required": true
+      }
+    },
+    {
+      "key": "8.3.4",
+      "reference": "Requirement 8.3.4",
+      "title": "Lockout after invalid attempts",
+      "requirement": "Lock the user ID after no more than 10 invalid authentication attempts, for at least 30 minutes or until identity is confirmed.",
+      "applicability": "Applies to workforce and system users in PCI scope; it does not apply to consumer (cardholder) accounts.",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password"
+      ],
+      "threshold": {
+        "label": "10 attempts or fewer",
+        "kind": "attempts",
+        "op": "max",
+        "value": 10,
+        "required": true
+      }
+    },
+    {
+      "key": "8.3.6",
+      "reference": "Requirement 8.3.6",
+      "title": "Password length and composition",
+      "requirement": "Passwords used for authentication are at least 12 characters (8 only if the system cannot support 12) and contain both letters and numbers.",
+      "applicability": "Applies to workforce and system users in PCI scope; it does not apply to consumer (cardholder) accounts.",
+      "match_keywords": [
+        "password*|passphrase* + character*|chars + minimum|min|at least|or more|longer|no fewer|no less|least|>=|length",
+        "password*|passphrase* + minimum length|min length|length requirement*"
+      ],
+      "partial_keywords": [
+        "password policy|password complexity"
+      ],
+      "threshold": {
+        "label": "at least 12 characters",
+        "kind": "length",
+        "op": "min",
+        "value": 12,
+        "required": true
+      }
+    },
+    {
+      "key": "8.4.2",
+      "reference": "Requirement 8.4.2",
+      "title": "MFA for CDE access",
+      "requirement": "Implement multi-factor authentication for all non-console access into the cardholder data environment.",
+      "applicability": "Applies to workforce and system users in PCI scope; it does not apply to consumer (cardholder) accounts.",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*"
+      ],
+      "partial_keywords": [
+        "one time password|one time passcode|one time code|otp|totp"
+      ]
+    },
+    {
+      "key": "10.2.1",
+      "reference": "Requirement 10.2.1",
+      "title": "Audit logs enabled",
+      "requirement": "Enable and keep active audit logs for all system components and cardholder data.",
+      "match_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*",
+        "logs + produc*|stor*|retain*|protect*|analy*|review*|centrali*",
+        "log|logs|logged|logging|record* + security event*|failed login*|access attempt*|login attempt*|user activit*|admin* action*|every change|all changes"
+      ],
+      "partial_keywords": [
+        "logging"
+      ]
+    },
+    {
+      "key": "10.5.1",
+      "reference": "Requirement 10.5.1",
+      "title": "Audit log retention",
+      "requirement": "Retain audit log history for at least 12 months, with at least the most recent three months immediately available.",
+      "match_keywords": [
+        "log|logs|audit trail* + retain*|retention|kept|keep|stored for|archiv*|preserv*"
+      ],
+      "threshold": {
+        "label": "at least 12 months",
+        "kind": "duration",
+        "op": "min",
+        "value": 31536000,
+        "required": true
+      }
+    }
+  ]
+}

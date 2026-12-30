@@ -32,6 +32,11 @@
   let lastGapJson = null;
   let lastTestCasesMarkdown = "";
   let lastTestCasesJson = null;
+  let lastReport1Markdown = "";
+  let lastReport2Markdown = "";
+  let useGapSampleSet = false;
+  let useGapSampleVersions = false;
+  let standardsLibrary = null;
 
   const SEVERITY_CLASS = { High: "severity-pill--high", Medium: "severity-pill--medium", Low: "severity-pill--low" };
   const SEVERITY_EMOJI = { High: "🔴", Medium: "🟠", Low: "🟡" };
@@ -676,7 +681,479 @@
     document.querySelectorAll("[data-export-format]").forEach((btn) => {
       btn.addEventListener("click", () => exportTestCases(btn.dataset.exportFormat));
     });
+
+    $("load-gap-sample").addEventListener("click", loadRequirementGapSample);
+    $("load-gap-versions").addEventListener("click", () => {
+      useGapSampleVersions = true;
+      $("gap-version-status").textContent = "Sample versions loaded: brd_v1.md (older) and brd.md (newer).";
+    });
+    $("run-requirement-gaps").addEventListener("click", runRequirementGapsUI);
+    ["older-file", "newer-file"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        useGapSampleVersions = false;
+        $("gap-version-status").textContent = "";
+      });
+    });
+    $("download-report-1").addEventListener("click", () =>
+      downloadFile("report-1-document-gaps.md", lastReport1Markdown, "text/markdown")
+    );
+    $("download-report-2").addEventListener("click", () =>
+      downloadFile("report-2-standards-readiness.md", lastReport2Markdown, "text/markdown")
+    );
+    $("download-gap-xlsx").addEventListener("click", () => downloadGapExport("xlsx"));
+    $("download-gap-pdf").addEventListener("click", () => downloadGapExport("pdf"));
+    $("gap-domain").addEventListener("change", renderFrameworkOptions);
+    ["brd-file", "fsd-file", "stories-file", "design-file", "logic-file"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        useGapSampleSet = false;
+        $("gap-sample-status").textContent = "";
+      });
+    });
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  async function loadRequirementGapSample() {
+    const res = await fetch("/api/example/requirement-gap");
+    const data = await res.json();
+    if (!res.ok) {
+      showReqGapError(data.error || "Sample set could not be loaded.");
+      return;
+    }
+    useGapSampleSet = true;
+    const names = (data.files || []).map((file) => file.filename).join(", ");
+    $("gap-sample-status").textContent = `Sample set loaded: ${names}`;
+    if (data.default_domain) $("gap-domain").value = data.default_domain;
+    renderFrameworkOptions();
+  }
+
+  function showReqGapError(message) {
+    const box = $("req-gap-error");
+    box.textContent = message;
+    box.classList.remove("hidden");
+  }
+
+  function clearReqGapError() {
+    $("req-gap-error").classList.add("hidden");
+    $("req-gap-error").textContent = "";
+  }
+
+  function buildRequirementGapFormData() {
+    const form = new FormData();
+    form.append("domain", $("gap-domain").value);
+    document.querySelectorAll("#framework-options input[type=checkbox]:checked").forEach((box) => {
+      form.append("framework", box.value);
+    });
+    form.append("use_llm", $("req-gap-use-llm").checked ? "true" : "false");
+    const figmaUrl = $("figma-url").value.trim();
+    if (figmaUrl) form.append("figma_url", figmaUrl);
+    form.append("version_kind", $("version-kind").value);
+    if (useGapSampleVersions) form.append("use_sample_versions", "true");
+    const older = $("older-file").files[0];
+    const newer = $("newer-file").files[0];
+    if (older) form.append("older_file", older);
+    if (newer) form.append("newer_file", newer);
+    if (useGapSampleSet) {
+      form.append("use_sample_set", "true");
+      return form;
+    }
+    const single = [
+      ["brd-file", "brd_file"],
+      ["fsd-file", "fsd_file"],
+      ["stories-file", "stories_file"],
+    ];
+    single.forEach(([id, field]) => {
+      const file = $(id).files[0];
+      if (file) form.append(field, file);
+    });
+    Array.from($("design-file").files || []).forEach((file) => form.append("design_file", file));
+    Array.from($("logic-file").files || []).forEach((file) => form.append("logic_file", file));
+    return form;
+  }
+
+  let lastGapForm = null;
+
+  async function runRequirementGapsUI() {
+    clearReqGapError();
+    if (document.querySelector("#framework-options input") && !document.querySelector("#framework-options input:checked")) {
+      showReqGapError("Select at least one framework from the standards library.");
+      return;
+    }
+    $("extracted-section").classList.add("hidden");
+    $("quality-section").classList.add("hidden");
+    $("scenario-section").classList.add("hidden");
+    $("traceability-section").classList.add("hidden");
+    $("nfr-section").classList.add("hidden");
+    $("version-section").classList.add("hidden");
+    $("report-1-section").classList.add("hidden");
+    $("report-2-section").classList.add("hidden");
+    setGapLoading(true, "Comparing uploaded artifacts and checking the standards library\u2026");
+    $("run-requirement-gaps").disabled = true;
+    try {
+      const form = buildRequirementGapFormData();
+      const res = await fetch("/api/requirement-gaps", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        showReqGapError(data.error || "Requirement gap analysis failed.");
+        return;
+      }
+      form.append("run_id", data.run_id || "");
+      lastGapForm = form;
+      lastReport1Markdown = data.report_1_markdown || "";
+      lastReport2Markdown = data.report_2_markdown || "";
+      renderExtracted(data);
+      renderQuality(data);
+      renderScenarios(data);
+      renderTraceability(data);
+      renderNfr(data);
+      renderVersionComparison(data);
+      renderReport1(data);
+      renderReport2(data);
+    } catch (err) {
+      showReqGapError(`Network error: ${err}`);
+    } finally {
+      setGapLoading(false);
+      $("run-requirement-gaps").disabled = false;
+    }
+  }
+
+  function renderExtracted(data) {
+    const rows = data.extracted_requirements || [];
+    $("extracted-meta").textContent = `${rows.length} requirement(s), label(s), or rule(s) extracted automatically. ${(data.notes || []).join(" ")}`.trim();
+    const body = $("extracted-table-body");
+    body.innerHTML = "";
+    rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(row.document)}</td>
+        <td>${escapeHtml(row.artifact_kind)}</td>
+        <td>${escapeHtml(row.item_id)}</td>
+        <td>${escapeHtml(row.location || "")}</td>
+        <td>${escapeHtml(row.text)}</td>`;
+      body.appendChild(tr);
+    });
+    $("extracted-section").classList.remove("hidden");
+  }
+
+  function scoreChip(score) {
+    const value = Number(score) || 0;
+    const level = value >= 80 ? "high" : value >= 60 ? "mid" : "low";
+    return `<span class="score-chip score-chip--${level}">${value}</span>`;
+  }
+
+  function renderQuality(data) {
+    const report = data.quality;
+    if (!report) {
+      $("quality-section").classList.add("hidden");
+      return;
+    }
+    $("quality-meta").textContent =
+      `${report.requirement_count || 0} requirement(s) scored · average overall ${report.average_overall}. ` +
+      ((report.notes || []).join(" "));
+    const body = $("quality-table-body");
+    body.innerHTML = "";
+    (report.scores || []).forEach((item) => {
+      const tr = document.createElement("tr");
+      const reasons = (item.reasons || []).map((reason) => `<div class="evidence-cite">${escapeHtml(reason)}</div>`).join("");
+      tr.innerHTML = `
+        <td>${escapeHtml(item.document)}</td>
+        <td>${escapeHtml(item.item_id)}</td>
+        <td>${scoreChip(item.overall)}</td>
+        <td>${scoreChip(item.clarity && item.clarity.score)}</td>
+        <td>${scoreChip(item.testability && item.testability.score)}</td>
+        <td>${scoreChip(item.completeness && item.completeness.score)}</td>
+        <td>${scoreChip(item.atomicity && item.atomicity.score)}</td>
+        <td>${scoreChip(item.consistency && item.consistency.score)}</td>
+        <td>${escapeHtml(item.text)}${reasons}</td>`;
+      body.appendChild(tr);
+    });
+    $("quality-section").classList.remove("hidden");
+  }
+
+  function renderScenarios(data) {
+    const report = data.test_scenarios;
+    if (!report) {
+      $("scenario-section").classList.add("hidden");
+      return;
+    }
+    $("scenario-meta").textContent =
+      `${report.scenario_count || 0} scenario(s) · generated by ${report.generation_mode}. ` +
+      ((report.notes || []).join(" "));
+    const body = $("scenario-table-body");
+    body.innerHTML = "";
+    (report.scenarios || []).forEach((scenario) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><code>${escapeHtml(scenario.scenario_id)}</code></td>
+        <td>${escapeHtml(scenario.scenario_type)}</td>
+        <td>${escapeHtml(scenario.requirement_id)}<div class="evidence-cite">${escapeHtml(scenario.source_document || "")}</div></td>
+        <td>${escapeHtml(scenario.title)}</td>
+        <td>${escapeHtml(scenario.expected_result)}</td>
+        <td>${escapeHtml(scenario.generated_by)}</td>`;
+      body.appendChild(tr);
+    });
+    $("scenario-section").classList.remove("hidden");
+  }
+
+  function traceCell(cell) {
+    if (!cell) return "—";
+    const detail = [cell.document, cell.excerpt].filter(Boolean).map(escapeHtml).join(": ");
+    return `<div class="trace-cell"><strong>${escapeHtml(cell.status || "")}</strong>${detail}</div>`;
+  }
+
+  function renderTraceability(data) {
+    const matrix = data.traceability;
+    if (!matrix) {
+      $("traceability-section").classList.add("hidden");
+      return;
+    }
+    $("traceability-meta").textContent =
+      `${matrix.row_count || 0} requirement row(s). ` + ((matrix.notes || []).join(" "));
+    const body = $("traceability-table-body");
+    body.innerHTML = "";
+    (matrix.rows || []).forEach((row) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(row.requirement_id)}</td>
+        <td>${escapeHtml(row.source_kind)} / ${escapeHtml(row.source_document)}</td>
+        <td>${escapeHtml(row.text)}</td>
+        <td>${traceCell(row.brd)}</td>
+        <td>${traceCell(row.fsd)}</td>
+        <td>${traceCell(row.user_stories)}</td>
+        <td>${traceCell(row.design)}</td>
+        <td>${traceCell(row.logic_sheet)}</td>
+        <td>${traceCell(row.test_scenarios)}</td>`;
+      body.appendChild(tr);
+    });
+    $("traceability-section").classList.remove("hidden");
+  }
+
+  function renderNfr(data) {
+    const report = data.nfr_report;
+    if (!report) {
+      $("nfr-section").classList.add("hidden");
+      return;
+    }
+    $("nfr-meta").textContent =
+      `${report.covered_count || 0} covered · ${report.partial_count || 0} partial · ${report.missing_count || 0} missing. ` +
+      ((report.notes || []).join(" "));
+    const container = $("nfr-findings");
+    container.innerHTML = "";
+    (report.categories || []).forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "feature-card open";
+      const statusClass = { covered: "ok", partial: "partial" }[item.status] || "gap";
+      const evidence = (item.evidence || [])
+        .map((ev) => `<p class="evidence-cite"><strong>${escapeHtml(ev.artifact_kind)} / ${escapeHtml(ev.document)}</strong>${ev.location ? ` (${escapeHtml(ev.location)})` : ""}: ${escapeHtml(ev.excerpt)}</p>`)
+        .join("");
+      const flags = (item.vague_flags || []).map((flag) => `<p class="evidence-cite">${escapeHtml(flag)}</p>`).join("");
+      card.innerHTML = `
+        <div class="feature-card__header">
+          <div class="feature-card__title">
+            <strong>${escapeHtml(item.category)}</strong>
+            <span>${escapeHtml((item.document_references || []).join(" · ") || "No document reference")}</span>
+          </div>
+          <span class="readiness-pill readiness-pill--${statusClass}">${escapeHtml(item.status)}</span>
+        </div>
+        <div class="feature-card__body" style="display:block;">
+          <p><strong>Recommendation:</strong> ${escapeHtml(item.recommendation)}</p>
+          ${flags ? `<p><strong>Vague or unmeasurable:</strong></p>${flags}` : ""}
+          ${evidence || "<p><em>No supporting excerpt was found.</em></p>"}
+        </div>`;
+      container.appendChild(card);
+    });
+    $("nfr-section").classList.remove("hidden");
+  }
+
+  function renderVersionComparison(data) {
+    const comparison = data.version_comparison;
+    if (!comparison) {
+      $("version-section").classList.add("hidden");
+      return;
+    }
+    $("version-meta").textContent =
+      `${comparison.older_document} → ${comparison.newer_document} · ` +
+      `${comparison.added.length} added · ${comparison.removed.length} removed · ${comparison.changed.length} changed · ` +
+      `${comparison.unchanged_count} unchanged.`;
+    const container = $("version-findings");
+    container.innerHTML = "";
+    [
+      ["Added requirements", comparison.added, (item) => item.newer_text],
+      ["Removed requirements", comparison.removed, (item) => item.older_text],
+      ["Changed requirements", comparison.changed, (item) => `Older: ${item.older_text} → Newer: ${item.newer_text}`],
+    ].forEach(([title, items, textOf]) => {
+      const card = document.createElement("div");
+      card.className = "feature-card open";
+      const lines = (items || []).map((item) => `<p class="evidence-cite">${escapeHtml(textOf(item))}</p>`).join("")
+        || "<p><em>None.</em></p>";
+      card.innerHTML = `
+        <div class="feature-card__header">
+          <div class="feature-card__title"><strong>${escapeHtml(title)}</strong><span>${(items || []).length} item(s)</span></div>
+        </div>
+        <div class="feature-card__body" style="display:block;">${lines}</div>`;
+      container.appendChild(card);
+    });
+    $("version-section").classList.remove("hidden");
+  }
+
+  function renderReport1(data) {
+    const report = data.report_1 || { findings: [], notes: [], finding_count: 0 };
+    $("report-1-meta").textContent =
+      `${data.artifact_count} artifact(s) · ${report.finding_count || 0} finding(s). ` +
+      ((report.notes || []).join(" "));
+    const container = $("report-1-findings");
+    container.innerHTML = "";
+    if (!report.findings || !report.findings.length) {
+      container.innerHTML = `<div class="feature-card open"><div class="feature-card__body" style="display:block;"><p>${escapeHtml((report.notes || ["No gaps identified."]).join(" "))}</p></div></div>`;
+    } else {
+      report.findings.forEach((finding) => {
+        const card = document.createElement("div");
+        card.className = "feature-card open";
+        const evidence = (finding.evidence || [])
+          .map((item) => `<p class="evidence-cite"><strong>${escapeHtml(item.artifact_kind)} / ${escapeHtml(item.document)}</strong>${item.location ? ` (${escapeHtml(item.location)})` : ""}: ${escapeHtml(item.excerpt)}</p>`)
+          .join("");
+        card.innerHTML = `
+          <div class="feature-card__header">
+            <div class="feature-card__title">
+              <strong>${escapeHtml(finding.category)}: ${escapeHtml(finding.title)}</strong>
+              <span>${escapeHtml(finding.description)}</span>
+            </div>
+            <span class="severity-pill ${SEVERITY_CLASS[finding.severity] || ""}">${escapeHtml(finding.severity)}</span>
+          </div>
+          <div class="feature-card__body" style="display:block;">
+            <p><strong>Recommendation:</strong> ${escapeHtml(finding.recommendation)}</p>
+            ${evidence}
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+    $("report-1-section").classList.remove("hidden");
+  }
+
+  function renderReport2(data) {
+    const report = data.report_2;
+    $("report-2-meta").textContent =
+      `${report.checklist_name} · ${report.covered_count} addressed · ${report.gap_count} gap(s). ` +
+      (report.disclaimer || "Readiness assessment only. This is not a compliance certification.") +
+      (report.notes || []).filter((note) => note.includes("LLM")).map((note) => ` ${note}`).join("");
+    const container = $("report-2-findings");
+    container.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "feature-card open";
+    const rows = (report.results || [])
+      .map((item) => {
+        const evidence = (item.evidence || [])
+          .map((ev) => `${escapeHtml(ev.document)}${ev.location ? ` (${escapeHtml(ev.location)})` : ""}: ${escapeHtml(ev.excerpt)}`)
+          .join("<br>");
+        const statusClass = { "Addressed": "ok", "Partial": "partial" }[item.status] || "gap";
+        const advice = item.status !== "Partial" && item.assessed_by !== "llm" && !(evidence && !item.covered) ? "" : `<div class="evidence-cite"><em>${escapeHtml(item.recommendation)}</em></div>`;
+        return `<tr>
+          <td>${escapeHtml(item.item_id)}<div class="evidence-cite">${escapeHtml(frameworkLabel(item.framework, item.version))}</div></td>
+          <td><strong>${escapeHtml(item.title)}</strong><div class="evidence-cite"><a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">${escapeHtml(item.reference)}</a></div></td>
+          <td><span class="readiness-pill readiness-pill--${statusClass}">${escapeHtml(item.status || "")}</span>${item.assessed_by === "llm" ? '<div class="evidence-cite">LLM</div>' : ""}</td>
+          <td>${escapeHtml(item.expectation)}${evidence ? `<div class="evidence-cite">${evidence}</div>` : ""}${advice}</td>
+        </tr>`;
+      })
+      .join("");
+    card.innerHTML = `
+      <div class="feature-card__header">
+        <div class="feature-card__title">
+          <strong>${escapeHtml(report.checklist_name)}</strong>
+          <span>Domain: ${escapeHtml(report.domain_label)} · ${escapeHtml((report.framework_names || []).join(", "))}</span>
+        </div>
+      </div>
+      <div class="feature-card__body" style="display:block;">
+        <table class="criteria-table">
+          <thead><tr><th>ID</th><th>Control</th><th>Status</th><th>Requirement and evidence</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+    container.appendChild(card);
+    $("report-2-section").classList.remove("hidden");
+  }
+
+  function frameworkLabel(name, version) {
+    if (!name) return version || "";
+    if (!version || name.includes(version)) return name;
+    return `${name} ${version}`;
+  }
+
+  function renderFrameworkOptions() {
+    const container = $("framework-options");
+    if (!container || !standardsLibrary) return;
+    const domain = (standardsLibrary.domains || []).find((item) => item.domain_id === $("gap-domain").value);
+    container.innerHTML = "";
+    if (!domain) return;
+    domain.frameworks.forEach((framework) => {
+      const label = document.createElement("label");
+      label.className = "checkbox-inline";
+      const checked = framework.default_selected ? "checked" : "";
+      const applicable = framework.selection === "applicable" ? " (applicable)" : "";
+      const versionLabel = framework.name.includes(framework.version) ? "" : ` ${framework.version}`;
+      label.title = framework.applicability || "";
+      label.innerHTML = `<input type="checkbox" value="${escapeHtml(framework.framework_id)}" ${checked} /> ${escapeHtml(framework.name)}${escapeHtml(versionLabel)}${applicable} · ${framework.entries.length} checks`;
+      container.appendChild(label);
+    });
+  }
+
+  function renderLibraryBrowser() {
+    const container = $("library-browser");
+    if (!container || !standardsLibrary) return;
+    $("library-meta").textContent =
+      `Library version ${standardsLibrary.library_version}. ${standardsLibrary.disclaimer || ""}`;
+    container.innerHTML = "";
+    (standardsLibrary.domains || []).forEach((domain) => {
+      const group = document.createElement("details");
+      group.className = "library-group";
+      group.open = domain.domain_id === $("gap-domain").value;
+      const total = domain.frameworks.reduce((sum, fw) => sum + fw.entries.length, 0);
+      const inner = domain.frameworks.map((framework) => {
+        const rows = framework.entries.map((entry) => `<tr>
+            <td>${escapeHtml(entry.id)}</td>
+            <td><strong>${escapeHtml(entry.title)}</strong><div class="evidence-cite">${escapeHtml(entry.reference)}</div></td>
+            <td>${escapeHtml(entry.requirement)}${entry.applicability !== framework.applicability ? `<div class="evidence-cite">${escapeHtml(entry.applicability)}</div>` : ""}</td>
+            <td><a href="${escapeHtml(entry.source_url)}" target="_blank" rel="noopener">Source</a></td>
+          </tr>`).join("");
+        return `<details class="library-group">
+          <summary>${escapeHtml(frameworkLabel(framework.name, framework.version))} · ${framework.entries.length} checks</summary>
+          <p class="hint">${escapeHtml(framework.applicability)}</p>
+          <table class="criteria-table">
+            <thead><tr><th>ID</th><th>Control</th><th>Requirement</th><th>Source</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </details>`;
+      }).join("");
+      group.innerHTML = `<summary><strong>${escapeHtml(domain.label)}</strong> · ${domain.frameworks.length} frameworks, ${total} checks</summary>${inner}`;
+      container.appendChild(group);
+    });
+  }
+
+  async function loadStandardsLibrary() {
+    const res = await fetch("/api/standards-library");
+    if (!res.ok) return;
+    standardsLibrary = await res.json();
+    renderFrameworkOptions();
+    renderLibraryBrowser();
+  }
+
+  async function downloadGapExport(format) {
+    const form = lastGapForm || buildRequirementGapFormData();
+    form.set("format", format);
+    const res = await fetch("/api/requirement-gaps/export", { method: "POST", body: form });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      showReqGapError(data.error || "Export failed.");
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = format === "pdf" ? "requirement-gaps.pdf" : "requirement-gaps.xlsx";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    init();
+    loadStandardsLibrary();
+  });
 })();

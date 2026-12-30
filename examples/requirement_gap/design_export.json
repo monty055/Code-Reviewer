@@ -1,0 +1,31 @@
+{
+  "name": "Retail Banking Portal",
+  "document": {
+    "id": "0:0",
+    "name": "Document",
+    "type": "DOCUMENT",
+    "children": [
+      {
+        "id": "1:1",
+        "name": "Login",
+        "type": "FRAME",
+        "children": [
+          {"id": "1:2", "name": "Email", "type": "TEXT", "characters": "Email"},
+          {"id": "1:3", "name": "Password", "type": "TEXT", "characters": "Password"},
+          {"id": "1:4", "name": "Sign in", "type": "TEXT", "characters": "Sign in"},
+          {"id": "1:5", "name": "Forgot password", "type": "TEXT", "characters": "Forgot password"}
+        ]
+      },
+      {
+        "id": "2:1",
+        "name": "Funds Transfer",
+        "type": "FRAME",
+        "children": [
+          {"id": "2:2", "name": "Amount", "type": "TEXT", "characters": "Amount"},
+          {"id": "2:3", "name": "Beneficiary", "type": "TEXT", "characters": "Beneficiary"},
+          {"id": "2:4", "name": "Transfer", "type": "TEXT", "characters": "Transfer"}
+        ]
+      }
+    ]
+  }
+}

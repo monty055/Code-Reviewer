@@ -40,6 +40,30 @@ from .test_case_export import render_json as render_tc_json
 from .test_case_export import render_markdown as render_tc_markdown
 from .test_case_export import render_pdf as render_tc_pdf
 from .test_case_generator import generate_test_case_suite
+from .artifact_ingest import ArtifactIngestError, ingest_bytes
+from .design_extract import figma_token
+from .requirement_gap_export import GapExportError, render_gap_excel, render_gap_pdf
+from .standards_library import domain_choices, library_as_dict, load_library
+from .requirement_gap import SAMPLE_FILES, load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
+from .requirement_gap_models import ArtifactKind
+from .requirement_gap_report import (
+    nfr_dict,
+    quality_dict,
+    render_bundle_json,
+    render_cross_document_json,
+    render_cross_document_markdown,
+    render_extracted_markdown,
+    render_nfr_markdown,
+    render_quality_markdown,
+    render_standards_json,
+    render_standards_markdown,
+    render_test_scenarios_markdown,
+    render_traceability_markdown,
+    render_version_markdown,
+    test_scenarios_dict,
+    traceability_dict,
+    version_comparison_dict,
+)
 
 PACKAGE_DIR = Path(__file__).parent
 EXAMPLES_DIR = PACKAGE_DIR.parent.parent / "examples"
@@ -55,11 +79,25 @@ def create_app() -> Flask:
     def index():
         from flask import render_template
 
-        return render_template("index.html", llm_configured=is_configured())
+        return render_template(
+            "index.html",
+            llm_configured=is_configured(),
+            figma_configured=bool(figma_token()),
+            domains=domain_choices(),
+            library_version=load_library().library_version,
+        )
 
     @app.get("/api/status")
     def status():
-        return jsonify({"llm_configured": is_configured()})
+        return jsonify({"llm_configured": is_configured(), "figma_configured": bool(figma_token())})
+
+    @app.get("/api/domains")
+    def domains():
+        return jsonify({"domains": [{"id": domain_id, "label": label} for domain_id, label in domain_choices()]})
+
+    @app.get("/api/standards-library")
+    def standards_library():
+        return jsonify(library_as_dict())
 
     @app.get("/api/example/requirements")
     def example_requirements():
@@ -67,6 +105,18 @@ def create_app() -> Flask:
         if not path.exists():
             return jsonify({"error": "bundled example not found"}), 404
         return jsonify({"text": path.read_text(encoding="utf-8")})
+
+    @app.get("/api/example/requirement-gap")
+    def example_requirement_gap():
+        root = EXAMPLES_DIR / "requirement_gap"
+        if not root.exists():
+            return jsonify({"error": "bundled requirement-gap sample not found"}), 404
+        files = [
+            {"filename": filename, "kind": _sample_kind(filename)}
+            for _kind, filename in SAMPLE_FILES
+            if (root / filename).is_file()
+        ]
+        return jsonify({"files": files, "default_domain": "bfs"})
 
     @app.post("/api/review")
     def api_review():
@@ -209,6 +259,109 @@ def create_app() -> Flask:
             download_name=f"test-cases.{extension}",
         )
 
+    recent_runs: dict = {}
+
+    @app.post("/api/requirement-gaps")
+    def api_requirement_gaps():
+        try:
+            artifacts = _load_requirement_gap_artifacts(request)
+            domain_id = request.form.get("domain", "bfs")
+            framework_ids = request.form.getlist("framework")
+            use_llm = request.form.get("use_llm") == "true"
+            figma_url = (request.form.get("figma_url") or "").strip() or None
+            older_version, newer_version = _load_version_pair(request)
+            bundle = run_requirement_gap_analysis(
+                artifacts,
+                domain_id=domain_id,
+                use_llm=use_llm,
+                figma_url=figma_url,
+                older_version=older_version,
+                newer_version=newer_version,
+                framework_ids=framework_ids,
+            )
+        except (ArtifactIngestError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        except Exception as exc:  # pragma: no cover - defensive catch-all for the UI
+            app.logger.exception("Requirement gap analysis failed")
+            return jsonify({"error": f"Unexpected error: {exc}"}), 500
+
+        import json as _json
+        import secrets
+
+        # Keep recent runs so an export matches the report on screen.
+        run_id = secrets.token_urlsafe(16)
+        recent_runs[run_id] = bundle
+        while len(recent_runs) > 10:
+            recent_runs.pop(next(iter(recent_runs)), None)
+
+        cross = bundle.cross_document
+        return jsonify(
+            {
+                "run_id": run_id,
+                "domain_id": bundle.domain_id,
+                "domain_label": bundle.domain_label,
+                "analysis_mode": bundle.analysis_mode,
+                "notes": bundle.notes,
+                "artifact_count": len(bundle.artifacts),
+                "report_1": None if cross is None else _json.loads(render_cross_document_json(cross)),
+                "report_1_markdown": None if cross is None else render_cross_document_markdown(cross),
+                "report_2": _json.loads(render_standards_json(bundle.standards)),
+                "report_2_markdown": render_standards_markdown(bundle.standards),
+                "extracted_requirements": _json.loads(render_bundle_json(bundle))["extracted_requirements"],
+                "extracted_markdown": render_extracted_markdown(bundle),
+                "version_comparison": None
+                if bundle.version_comparison is None
+                else version_comparison_dict(bundle.version_comparison),
+                "version_markdown": None
+                if bundle.version_comparison is None
+                else render_version_markdown(bundle.version_comparison),
+                "quality": None if bundle.quality is None else quality_dict(bundle.quality),
+                "quality_markdown": None if bundle.quality is None else render_quality_markdown(bundle.quality),
+                "test_scenarios": None if bundle.test_scenarios is None else test_scenarios_dict(bundle.test_scenarios),
+                "test_scenarios_markdown": None
+                if bundle.test_scenarios is None
+                else render_test_scenarios_markdown(bundle.test_scenarios),
+                "traceability": None if bundle.traceability is None else traceability_dict(bundle.traceability),
+                "traceability_markdown": None
+                if bundle.traceability is None
+                else render_traceability_markdown(bundle.traceability),
+                "nfr_report": None if bundle.nfr is None else nfr_dict(bundle.nfr),
+                "nfr_markdown": None if bundle.nfr is None else render_nfr_markdown(bundle.nfr),
+                "bundle": _json.loads(render_bundle_json(bundle)),
+            }
+        )
+
+    @app.post("/api/requirement-gaps/export")
+    def api_requirement_gaps_export():
+        export_format = (request.form.get("format") or request.args.get("format") or "xlsx").lower()
+        try:
+            bundle = recent_runs.get(request.form.get("run_id", ""))
+            if bundle is None:
+                artifacts = _load_requirement_gap_artifacts(request)
+                older_version, newer_version = _load_version_pair(request)
+                bundle = run_requirement_gap_analysis(
+                    artifacts,
+                    domain_id=request.form.get("domain", "bfs"),
+                    use_llm=request.form.get("use_llm") == "true",
+                    figma_url=(request.form.get("figma_url") or "").strip() or None,
+                    older_version=older_version,
+                    newer_version=newer_version,
+                    framework_ids=request.form.getlist("framework"),
+                )
+            if export_format == "pdf":
+                payload = render_gap_pdf(bundle)
+                mimetype = "application/pdf"
+                filename = "requirement-gaps.pdf"
+            elif export_format == "xlsx":
+                payload = render_gap_excel(bundle)
+                mimetype = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                filename = "requirement-gaps.xlsx"
+            else:
+                return jsonify({"error": "Export format must be xlsx or pdf."}), 400
+        except (ArtifactIngestError, ValueError, GapExportError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return send_file(io.BytesIO(payload), mimetype=mimetype, as_attachment=True, download_name=filename)
+
     return app
 
 
@@ -250,6 +403,71 @@ _TC_FORMAT_META = {
     "docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx", True),
     "pdf": ("application/pdf", "pdf", True),
 }
+
+
+_SAMPLE_KIND_BY_NAME = {
+    "brd.md": ArtifactKind.BRD,
+    "fsd.md": ArtifactKind.FSD,
+    "user_stories.md": ArtifactKind.USER_STORIES,
+    "design_export.json": ArtifactKind.DESIGN,
+    "design_notes.txt": ArtifactKind.DESIGN,
+    "design_screen.png": ArtifactKind.DESIGN,
+    "logic_sheet.csv": ArtifactKind.LOGIC_SHEET,
+    "logic_sheet.xlsx": ArtifactKind.LOGIC_SHEET,
+}
+
+
+def _sample_kind(filename: str) -> str:
+    kind = _SAMPLE_KIND_BY_NAME.get(filename)
+    return kind.value if kind else ""
+
+
+def _load_requirement_gap_artifacts(req):
+    if req.form.get("use_sample_set") == "true":
+        return load_sample_artifacts(EXAMPLES_DIR)
+
+    artifacts = []
+    uploads = (
+        (ArtifactKind.BRD, "brd_file"),
+        (ArtifactKind.FSD, "fsd_file"),
+        (ArtifactKind.USER_STORIES, "stories_file"),
+        (ArtifactKind.DESIGN, "design_file"),
+        (ArtifactKind.LOGIC_SHEET, "logic_file"),
+    )
+    for kind, field in uploads:
+        for upload in req.files.getlist(field):
+            if upload and upload.filename:
+                artifacts.append(ingest_bytes(kind, upload.filename, upload.read()))
+    has_versions = req.form.get("use_sample_versions") == "true" or (
+        req.files.get("older_file") and req.files.get("newer_file")
+    )
+    if not artifacts and not (req.form.get("figma_url") or "").strip() and not has_versions:
+        raise ArtifactIngestError(
+            "Upload at least one artifact, load the sample set, or provide a Figma URL when a token is configured."
+        )
+    return artifacts
+
+
+def _load_version_pair(req):
+    if req.form.get("use_sample_versions") == "true":
+        return load_sample_versions(EXAMPLES_DIR)
+
+    older = req.files.get("older_file")
+    newer = req.files.get("newer_file")
+    if not older or not older.filename or not newer or not newer.filename:
+        if (older and older.filename) or (newer and newer.filename):
+            raise ArtifactIngestError("Mark both an older version and a newer version to compare them.")
+        return None, None
+
+    kind_value = req.form.get("version_kind", "brd")
+    try:
+        kind = ArtifactKind(kind_value)
+    except ValueError as exc:
+        raise ArtifactIngestError(f"Unknown version document type '{kind_value}'.") from exc
+    return (
+        ingest_bytes(kind, older.filename, older.read()),
+        ingest_bytes(kind, newer.filename, newer.read()),
+    )
 
 
 def _load_requirements_text(req) -> str:

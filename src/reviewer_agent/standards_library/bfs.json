@@ -1,0 +1,22 @@
+{
+  "domain_id": "bfs",
+  "label": "BFS",
+  "id_prefix": "BFS",
+  "frameworks": [
+    {
+      "framework_id": "pci-dss",
+      "selection": "applicable",
+      "default_selected": false
+    },
+    {
+      "framework_id": "iso-27001",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "rbi-dpsc",
+      "selection": "applicable",
+      "default_selected": false
+    }
+  ]
+}

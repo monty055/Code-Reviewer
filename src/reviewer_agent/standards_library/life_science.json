@@ -1,0 +1,27 @@
+{
+  "domain_id": "life_science",
+  "label": "Life Science",
+  "id_prefix": "LS",
+  "frameworks": [
+    {
+      "framework_id": "gamp-5",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "cfr-part-11",
+      "selection": "applicable",
+      "default_selected": false
+    },
+    {
+      "framework_id": "eu-gmp-annex-11",
+      "selection": "applicable",
+      "default_selected": false
+    },
+    {
+      "framework_id": "alcoa-plus",
+      "selection": "core",
+      "default_selected": true
+    }
+  ]
+}

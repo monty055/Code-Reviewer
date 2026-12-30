@@ -1,0 +1,23 @@
+{
+  "domain_id": "retail",
+  "label": "Retail",
+  "id_prefix": "RET",
+  "frameworks": [
+    {
+      "framework_id": "pci-dss",
+      "selection": "applicable",
+      "default_selected": false,
+      "applicability": "Select when the retail product stores, processes, or transmits cardholder data or sensitive authentication data."
+    },
+    {
+      "framework_id": "owasp-top-10",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "dpdp",
+      "selection": "applicable",
+      "default_selected": false
+    }
+  ]
+}
