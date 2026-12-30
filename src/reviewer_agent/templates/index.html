@@ -28,6 +28,7 @@
       <button type="button" class="tab active" data-tab="app-review">Code Review</button>
       <button type="button" class="tab" data-tab="app-gap">Gap Analysis &amp; Test Cases</button>
       <button type="button" class="tab" data-tab="app-release-gap">Release Notes Gap Analyzer</button>
+      <button type="button" class="tab" data-tab="app-req-gaps">Requirement Gap Analysis</button>
     </div>
 
     <div class="tab-panel" id="app-review" data-tab-panel="app-tabs">
@@ -230,6 +231,240 @@ As a user, I want ... so that ...
             <tbody id="tc-table-body"></tbody>
           </table>
         </div>
+      </section>
+    </div>
+
+    <div class="tab-panel hidden" id="app-req-gaps" data-tab-panel="app-tabs">
+      <section class="panels panels--single">
+        <div class="panel">
+          <div class="panel__header">
+            <h2>1. Upload requirement artifacts</h2>
+            <button type="button" id="load-gap-sample" class="link-button">Load sample set</button>
+          </div>
+          <p class="hint">
+            Upload a BRD, FSD, user stories, design files, and logic sheets.
+            Report 1 needs at least two artifacts and lists missing, partial, ambiguous, and conflicting gaps with document references. Report 2 is a readiness assessment against the selected standards-library frameworks. It is not a compliance certification.
+            The same run also scores each extracted requirement, drafts test scenarios, builds a traceability matrix, and writes a separate security and NFR report.
+            Design uploads can be PDF, PNG/JPG, text, or JSON. A Figma URL is optional and works only when a Figma token is already configured.
+          </p>
+          <p id="gap-sample-status" class="file-name"></p>
+
+          <div class="artifact-grid">
+            <label class="artifact-slot">
+              <span>BRD</span>
+              <input type="file" id="brd-file" accept=".md,.txt,.markdown,.docx,.pdf" />
+            </label>
+            <label class="artifact-slot">
+              <span>FSD</span>
+              <input type="file" id="fsd-file" accept=".md,.txt,.markdown,.docx,.pdf" />
+            </label>
+            <label class="artifact-slot">
+              <span>User stories</span>
+              <input type="file" id="stories-file" accept=".md,.txt,.markdown,.docx,.pdf" />
+            </label>
+            <label class="artifact-slot">
+              <span>Design files</span>
+              <input type="file" id="design-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md,.json" multiple />
+            </label>
+            <label class="artifact-slot">
+              <span>Logic sheets</span>
+              <input type="file" id="logic-file" accept=".csv,.xlsx" multiple />
+            </label>
+          </div>
+
+          <label class="figma-url-label">
+            Optional Figma URL
+            <input type="url" id="figma-url" placeholder="https://www.figma.com/design/..." {{ '' if figma_configured else 'disabled' }} />
+          </label>
+          <p class="hint" id="figma-hint">
+            {{ 'Figma token is configured. Uploads still work without using a URL.' if figma_configured else 'No Figma token is configured. Upload a PDF, image, or JSON/text export.' }}
+          </p>
+
+          <div class="panel__header">
+            <h2>Compare two versions of one document</h2>
+            <button type="button" id="load-gap-versions" class="link-button">Load sample versions</button>
+          </div>
+          <p class="hint">Mark one upload as the older version and one as the newer version. The comparison lists added, removed, and changed requirements.</p>
+          <p id="gap-version-status" class="file-name"></p>
+          <div class="artifact-grid">
+            <label class="artifact-slot">
+              <span>Older version</span>
+              <input type="file" id="older-file" accept=".md,.txt,.markdown,.docx,.pdf,.csv,.xlsx,.json,.png,.jpg,.jpeg" />
+            </label>
+            <label class="artifact-slot">
+              <span>Newer version</span>
+              <input type="file" id="newer-file" accept=".md,.txt,.markdown,.docx,.pdf,.csv,.xlsx,.json,.png,.jpg,.jpeg" />
+            </label>
+            <label class="artifact-slot">
+              <span>Version document type</span>
+              <select id="version-kind">
+                <option value="brd">BRD</option>
+                <option value="fsd">FSD</option>
+                <option value="user_stories">User stories</option>
+                <option value="design">Design</option>
+                <option value="logic_sheet">Logic sheet</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="options">
+        <div class="options__row">
+          <label>
+            Domain
+            <select id="gap-domain">
+              {% for domain_id, label in domains %}
+              <option value="{{ domain_id }}" {{ 'selected' if domain_id == 'bfs' else '' }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div id="framework-options" class="framework-options"></div>
+        <p class="hint">Frameworks marked applicable stay off until you select them. Library version {{ library_version }}.</p>
+        <div class="options__row">
+          <label class="checkbox-inline" title="{{ 'Sends the extracted requirements to your configured LLM to assess each standards entry.' if llm_configured else 'Requires OPENAI_API_KEY to be configured on the server.' }}">
+            <input type="checkbox" id="req-gap-use-llm" {{ '' if llm_configured else 'disabled' }} />
+            Assess standards entries with the LLM
+          </label>
+        </div>
+        <button type="button" id="run-requirement-gaps" class="primary-button">Run Requirement Gap Analysis</button>
+      </section>
+
+      <section id="req-gap-error" class="error-box hidden"></section>
+
+      <section id="quality-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Requirement quality scores</h2>
+            <p id="quality-meta"></p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="criteria-table" id="quality-table">
+            <thead>
+              <tr>
+                <th>Document</th><th>ID</th><th>Overall</th><th>Clarity</th><th>Testability</th>
+                <th>Completeness</th><th>Atomicity</th><th>Consistency</th><th>Requirement and reasons</th>
+              </tr>
+            </thead>
+            <tbody id="quality-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="scenario-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Draft test scenarios</h2>
+            <p id="scenario-meta"></p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="criteria-table" id="scenario-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Type</th><th>Requirement</th><th>Title</th><th>Expected result</th><th>Generated by</th>
+              </tr>
+            </thead>
+            <tbody id="scenario-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="traceability-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Requirement traceability matrix</h2>
+            <p id="traceability-meta"></p>
+          </div>
+        </div>
+        <div class="table-scroll table-scroll--wide">
+          <table class="criteria-table" id="traceability-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Source</th><th>Requirement</th><th>BRD</th><th>FSD</th>
+                <th>User stories</th><th>Design</th><th>Logic sheet</th><th>Test scenarios</th>
+              </tr>
+            </thead>
+            <tbody id="traceability-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="nfr-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Security and NFR gap analysis</h2>
+            <p id="nfr-meta"></p>
+          </div>
+        </div>
+        <div id="nfr-findings" class="feature-cards"></div>
+      </section>
+
+      <section id="extracted-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Extracted requirements</h2>
+            <p id="extracted-meta"></p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="criteria-table" id="extracted-table">
+            <thead>
+              <tr><th>Document</th><th>Type</th><th>ID</th><th>Location</th><th>Extracted text</th></tr>
+            </thead>
+            <tbody id="extracted-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="version-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Document version comparison</h2>
+            <p id="version-meta"></p>
+          </div>
+        </div>
+        <div id="version-findings" class="feature-cards"></div>
+      </section>
+
+      <section id="report-1-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Report 1 — Gaps among the uploaded documents</h2>
+            <p id="report-1-meta"></p>
+            <div class="download-buttons">
+              <button type="button" id="download-report-1" class="secondary-button">Download Report 1 (Markdown)</button>
+            </div>
+          </div>
+        </div>
+        <div id="report-1-findings" class="feature-cards"></div>
+      </section>
+
+      <section id="report-2-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Report 2 — Standards readiness assessment</h2>
+            <p id="report-2-meta"></p>
+            <div class="download-buttons">
+              <button type="button" id="download-report-2" class="secondary-button">Download Report 2 (Markdown)</button>
+              <button type="button" id="download-gap-xlsx" class="secondary-button">Download Excel</button>
+              <button type="button" id="download-gap-pdf" class="secondary-button">Download PDF</button>
+            </div>
+          </div>
+        </div>
+        <div id="report-2-findings" class="feature-cards"></div>
+      </section>
+
+      <section id="library-section" class="results">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Standards library</h2>
+            <p id="library-meta">Browse the controlled library. Entries are stored as versioned data files.</p>
+          </div>
+        </div>
+        <div id="library-browser" class="feature-cards"></div>
       </section>
     </div>
 

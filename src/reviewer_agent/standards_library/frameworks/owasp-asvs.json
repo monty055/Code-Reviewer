@@ -1,0 +1,233 @@
+{
+  "framework_id": "owasp-asvs",
+  "id_prefix": "ASVS",
+  "name": "OWASP ASVS",
+  "version": "5.0.0",
+  "applicability": "Use when verifying technical security controls of a web application or web service.",
+  "source_url": "https://asvs.owasp.org/",
+  "entries": [
+    {
+      "key": "5.0.0-1.2.1",
+      "reference": "v5.0.0-1.2.1 (Level 1)",
+      "title": "Contextual output encoding",
+      "requirement": "Apply context-appropriate output encoding to HTTP responses and HTML or XML documents.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x10-V1-Encoding-and-Sanitization.md",
+      "match_keywords": [
+        "output encoding|output escap*|html encod*|html escap*|context* encod*|cross site scripting|xss",
+        "encod*|escap* + output*|html"
+      ],
+      "partial_keywords": [
+        "saniti*"
+      ]
+    },
+    {
+      "key": "5.0.0-1.2.4",
+      "reference": "v5.0.0-1.2.4 (Level 1)",
+      "title": "Database injection protection",
+      "requirement": "Protect database queries against injection with parameterized queries, ORMs, or equivalent protection.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x10-V1-Encoding-and-Sanitization.md",
+      "match_keywords": [
+        "sql injection|nosql injection|database injection|parameteri*ed quer*|parameteri*ed|prepared statement*|bound parameter*"
+      ],
+      "partial_keywords": [
+        "input validation|server side validation",
+        "validat*|saniti* + user input*|all input*|input data|untrusted input*|inputs"
+      ]
+    },
+    {
+      "key": "5.0.0-3.5.1",
+      "reference": "v5.0.0-3.5.1 (Level 1)",
+      "title": "CSRF protection",
+      "requirement": "Validate that requests to sensitive functionality originate from the application itself, for example with anti-forgery tokens.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x12-V3-Web-Frontend-Security.md",
+      "match_keywords": [
+        "csrf|xsrf|cross site request forgery|anti forgery|antiforgery"
+      ],
+      "partial_keywords": [
+        "samesite|same site"
+      ]
+    },
+    {
+      "key": "5.0.0-5.2.2",
+      "reference": "v5.0.0-5.2.2 (Level 1)",
+      "title": "Uploaded file validation",
+      "requirement": "Check that an accepted file has an expected extension and that its content matches that type.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x14-V5-File-Handling.md",
+      "match_keywords": [
+        "file*|upload*|attachment* + magic byte*|file signature*|file type*|mime|content type*|extension*|allowed type*|file content"
+      ],
+      "partial_keywords": [
+        "file upload*|upload* file*"
+      ]
+    },
+    {
+      "key": "5.0.0-6.2.1",
+      "reference": "v5.0.0-6.2.1 (Level 1)",
+      "title": "Minimum password length",
+      "requirement": "User-chosen passwords are at least 8 characters; a minimum of 15 is strongly recommended.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md",
+      "match_keywords": [
+        "password*|passphrase* + character*|chars + minimum|min|at least|or more|longer|no fewer|no less|least|>=|length",
+        "password*|passphrase* + minimum length|min length|length requirement*"
+      ],
+      "partial_keywords": [
+        "password policy|password strength"
+      ],
+      "threshold": {
+        "label": "at least 8 characters",
+        "kind": "length",
+        "op": "min",
+        "value": 8,
+        "required": true
+      }
+    },
+    {
+      "key": "5.0.0-6.2.4",
+      "reference": "v5.0.0-6.2.4 (Level 1)",
+      "title": "Common password screening",
+      "requirement": "Check new passwords against at least the top 3000 common passwords that fit the password policy.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md",
+      "match_keywords": [
+        "common password*|weak password*|breached password*|compromised password*|leaked password*|password blocklist|password denylist|password blacklist|dictionary password*|haveibeenpwned|have i been pwned",
+        "password* + blocklist|denylist|blacklist|dictionary|breached|commonly used"
+      ]
+    },
+    {
+      "key": "5.0.0-6.3.1",
+      "reference": "v5.0.0-6.3.1 (Level 1)",
+      "title": "Brute-force and credential-stuffing controls",
+      "requirement": "Implement controls against credential stuffing and password brute force.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md",
+      "match_keywords": [
+        "lock*|block* + account*|user*|access + retr*|attempt*|limit",
+        "account lockout|lockout|lock out|brute force|credential stuffing",
+        "failed|invalid|unsuccessful|incorrect + attempt* + lock*|block*|disabl*|limit*|suspend*|maximum",
+        "rate limit* + login|sign in|authentication|password"
+      ],
+      "partial_keywords": [
+        "rate limit*"
+      ]
+    },
+    {
+      "key": "5.0.0-6.3.3",
+      "reference": "v5.0.0-6.3.3 (Level 2)",
+      "title": "Multi-factor authentication",
+      "requirement": "Require multi-factor authentication, or a combination of single-factor mechanisms, to access the application.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md",
+      "match_keywords": [
+        "multi factor|multifactor|mfa|two factor|2fa|two step verification|two step authentication|2 step verification|strong customer authentication|passkey*|fido*"
+      ],
+      "partial_keywords": [
+        "one time password|one time passcode|one time code|otp|totp"
+      ]
+    },
+    {
+      "key": "5.0.0-7.3.1",
+      "reference": "v5.0.0-7.3.1 (Level 2)",
+      "title": "Inactivity timeout",
+      "requirement": "Enforce re-authentication after an inactivity timeout set by risk analysis.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md",
+      "match_keywords": [
+        "session timeout|idle timeout|inactivity timeout|session time out|idle time out|auto logout|automatic logout|auto logoff",
+        "inactiv*|idle + logout|log out|logged out|sign out|signed out|terminat*|expir*|timeout|end|ends|ended|re authenticat*|reauthenticat*"
+      ]
+    },
+    {
+      "key": "5.0.0-7.4.1",
+      "reference": "v5.0.0-7.4.1 (Level 1)",
+      "title": "Session invalidation",
+      "requirement": "Disallow further use of a session after logout or expiry, invalidating it on the server.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x16-V7-Session-Management.md",
+      "match_keywords": [
+        "session*|token* + invalidat*|revok*|revoc*|destroy*|terminat*|denylist|blocklist + logout|log out|sign out|server|backend|expir*|terminat*"
+      ],
+      "partial_keywords": [
+        "logout|log out"
+      ]
+    },
+    {
+      "key": "5.0.0-8.2.1",
+      "reference": "v5.0.0-8.2.1 (Level 1)",
+      "title": "Function-level authorization",
+      "requirement": "Restrict function-level access to consumers with explicit permissions.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "function level authori*"
+      ],
+      "partial_keywords": [
+        "permissions"
+      ]
+    },
+    {
+      "key": "5.0.0-8.2.2",
+      "reference": "v5.0.0-8.2.2 (Level 1)",
+      "title": "Data-specific authorization",
+      "requirement": "Restrict access to specific data items to consumers with explicit permission, preventing IDOR and BOLA.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md",
+      "match_keywords": [
+        "object level authori*|record level access|row level security|data level access|field level access|idor|bola|record ownership|data segregation|tenant isolation",
+        "only + own|their own + data|record*|account*|order*|profile*|claim*|polic*|information",
+        "restrict* + access + data|record*|information|field*"
+      ]
+    },
+    {
+      "key": "5.0.0-11.4.2",
+      "reference": "v5.0.0-11.4.2 (Level 2)",
+      "title": "Password hashing",
+      "requirement": "Store passwords with an approved, computationally intensive password hashing function.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x20-V11-Cryptography.md",
+      "match_keywords": [
+        "bcrypt|argon2*|scrypt|pbkdf2",
+        "password* + hash*|salt*|key derivation"
+      ],
+      "partial_keywords": [
+        "password* + plain text|plaintext|clear text"
+      ]
+    },
+    {
+      "key": "5.0.0-12.2.1",
+      "reference": "v5.0.0-12.2.1 (Level 1)",
+      "title": "TLS for client connections",
+      "requirement": "Use TLS for all connections between clients and external HTTP services, with no fallback to unencrypted communication.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x21-V12-Secure-Communication.md",
+      "match_keywords": [
+        "tls|https|ssl|transport layer security|hsts",
+        "encrypt* + in transit|in motion|transmission"
+      ],
+      "partial_keywords": [
+        "encrypt*"
+      ]
+    },
+    {
+      "key": "5.0.0-16.3.1",
+      "reference": "v5.0.0-16.3.1 (Level 2)",
+      "title": "Authentication logging",
+      "requirement": "Log all authentication operations, including successful and failed attempts.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md",
+      "match_keywords": [
+        "log|logged|logging|logs|audit*|record* + login*|authentication|logon*|sign on|successful and failed"
+      ],
+      "partial_keywords": [
+        "audit log*|audit trail*|audit logging|security log*|security logging|activity log*|access log*|event log*"
+      ]
+    },
+    {
+      "key": "5.0.0-16.5.1",
+      "reference": "v5.0.0-16.5.1 (Level 2)",
+      "title": "Generic error messages",
+      "requirement": "Return a generic message for unexpected or security-sensitive errors without exposing stack traces, queries, keys, or tokens.",
+      "source_url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md",
+      "match_keywords": [
+        "stack trace*|generic error*|generic message*",
+        "error* + expos*|leak*|disclos*|reveal*|internal detail*|sensitive"
+      ],
+      "partial_keywords": [
+        "error handling|error message*"
+      ]
+    }
+  ]
+}

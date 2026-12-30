@@ -1,0 +1,176 @@
+{
+  "framework_id": "gamp-5",
+  "id_prefix": "GAMP5",
+  "name": "GAMP 5",
+  "version": "Second Edition",
+  "applicability": "Use as industry guidance for GxP computerized systems. This is not a regulation.",
+  "source_url": "https://ispe.org/publications/guidance-documents/gamp-5-guide-2nd-edition",
+  "entries": [
+    {
+      "key": "S5",
+      "reference": "Section 5, Quality Risk Management",
+      "title": "Quality Risk Management",
+      "requirement": "Apply quality risk management to scale life-cycle activities for the computerized system.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "risk assessment*|risk management|risk analysis|risk based approach|fmea|quality risk*|risk register"
+      ],
+      "partial_keywords": [
+        "gxp impact"
+      ]
+    },
+    {
+      "key": "S8.1",
+      "reference": "Section 8.1, Establishing Verifiable and Objective User Requirements",
+      "title": "Establishing Verifiable and Objective User Requirements",
+      "requirement": "State user requirements that are verifiable and objective.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "user requirement*|urs|requirements specification",
+        "requirement* + verifiable|testable|objective|measurable"
+      ],
+      "partial_keywords": [
+        "acceptance criteria"
+      ]
+    },
+    {
+      "key": "M1",
+      "reference": "Appendix M1, Validation Planning",
+      "title": "Validation Planning",
+      "requirement": "Plan the validation activities for the system.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "validation plan*|validation activit*|validation master plan|validation strategy|validation approach|vmp",
+        "validat* + system + gxp|gmp|intended use|intended performance|accuracy and reliability|part 11",
+        "computer system validation|computerised system validation|computerized system validation|csv|validation plan|validation protocol|validation report|iq oq pq|installation qualification|operational qualification|performance qualification|gxp validation|validated system|system shall be validated|system must be validated|system will be validated"
+      ]
+    },
+    {
+      "key": "M2",
+      "reference": "Appendix M2, Supplier Assessment",
+      "title": "Supplier Assessment",
+      "requirement": "Assess suppliers of the computerized system.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "supplier*|vendor*|service provider* + assess*|audit*|qualif*|evaluat*|questionnaire*"
+      ]
+    },
+    {
+      "key": "M4",
+      "reference": "Appendix M4, Categories of Software and Hardware",
+      "title": "Categories of Software and Hardware",
+      "requirement": "Categorize the software and hardware components.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "gamp + categor*|class*",
+        "software categor*|categori* software|gamp categor*|gamp 3|gamp 4|gamp 5 category|category 3|category 4|category 5"
+      ]
+    },
+    {
+      "key": "M5",
+      "reference": "Appendix M5, Design Review and Traceability",
+      "title": "Design Review and Traceability",
+      "requirement": "Perform design reviews and maintain traceability.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "traceab*|trace matrix|rtm|traced to|traced through",
+        "design review*|design qualification"
+      ]
+    },
+    {
+      "key": "D5",
+      "reference": "Appendix D5, Testing of Computerized Systems",
+      "title": "Testing of Computerized Systems",
+      "requirement": "Define how the computerized system will be tested.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "test plan*|test strateg*|test script*|test protocol*|qualification test*|validation test*|acceptance test*|uat|iq oq pq|computer software assurance"
+      ],
+      "partial_keywords": [
+        "testing"
+      ]
+    },
+    {
+      "key": "D7",
+      "reference": "Appendix D7, Data Migration",
+      "title": "Data Migration",
+      "requirement": "Address migration of data into the system.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "migrat*|transfer*|convert*|moves + data|record* + validat*|verif*|reconcil*|check*|integrity|unaltered|not altered|accura*",
+        "data migration",
+        "migration of + data|record*"
+      ],
+      "partial_keywords": [
+        "migration"
+      ]
+    },
+    {
+      "key": "O6",
+      "reference": "Appendix O6, Operational Change and Configuration Management",
+      "title": "Operational Change and Configuration Management",
+      "requirement": "Manage operational changes and configuration in a controlled way.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "change* + controlled manner|controlled way|formal approval|change advisory",
+        "change control|change management|configuration management|controlled change*|change request process"
+      ]
+    },
+    {
+      "key": "O8",
+      "reference": "Appendix O8, Periodic Review",
+      "title": "Periodic Review",
+      "requirement": "Review the system periodically during operation.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "review*|evaluat* + system + periodic*|annually|yearly",
+        "periodic review*|periodic evaluation*|annual review*|periodic system review*"
+      ]
+    },
+    {
+      "key": "O9",
+      "reference": "Appendix O9, Backup and Restore",
+      "title": "Backup and Restore",
+      "requirement": "Define backup and restore arrangements.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "backup*|back up*|backed up + data*|database*|daily|weekly|nightly|hourly|incremental|full|restor*|recover*|test*|schedul*|retain*|retention|offsite|off site|system|record*",
+        "disaster recovery|rpo|rto|recovery point objective|recovery time objective"
+      ],
+      "partial_keywords": [
+        "backup*"
+      ]
+    },
+    {
+      "key": "O11",
+      "reference": "Appendix O11, Security Management",
+      "title": "Security Management",
+      "requirement": "Manage security of the system during operation.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "access control|access controls|rbac|abac|role based access|role based permission*|role based authori*|attribute based access|least privilege|need to know|permission matrix|access matrix|authori*ation matrix|authori*ation rules|access rights",
+        "logical access|explicit permission*|access permission*|user permission*|granular permission*",
+        "role* + permission*|access control|authori*|restrict*|privilege*|based access|grant*",
+        "only + admin*|administrator*|authori*ed|manager*|supervisor*|approver*|editor* + can|may|able|allowed|permitted",
+        "security management|access management|user access management"
+      ],
+      "partial_keywords": [
+        "security"
+      ]
+    },
+    {
+      "key": "O13",
+      "reference": "Appendix O13, Archiving and Retrieval",
+      "title": "Archiving and Retrieval",
+      "requirement": "Define how records are archived and retrieved.",
+      "source_url": "https://ispewebassets.org/files/publications/guidance-documents/2022-TOC/ISPE-GAMP5-Ed2_TOC.pdf",
+      "match_keywords": [
+        "archiv* + data|record*|retriev*|retention|document*|batch*",
+        "retention period*|retention schedule*|retention polic*|data retention|record retention|records retention"
+      ],
+      "partial_keywords": [
+        "archiv*"
+      ]
+    }
+  ]
+}

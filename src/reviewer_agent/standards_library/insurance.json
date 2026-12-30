@@ -1,0 +1,22 @@
+{
+  "domain_id": "insurance",
+  "label": "Insurance",
+  "id_prefix": "INS",
+  "frameworks": [
+    {
+      "framework_id": "irdai-ics",
+      "selection": "applicable",
+      "default_selected": false
+    },
+    {
+      "framework_id": "irdai-pphi",
+      "selection": "applicable",
+      "default_selected": false
+    },
+    {
+      "framework_id": "iso-27001",
+      "selection": "core",
+      "default_selected": true
+    }
+  ]
+}

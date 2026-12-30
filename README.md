@@ -55,7 +55,11 @@ pip install -e ".[llm]"
 pip install -e ".[web]"
 # Optional: read .docx/.pdf requirements docs, and export test cases to .docx
 pip install -e ".[docs]"
-# Optional: export generated test cases to PDF
+# Optional: read .xlsx logic sheets
+pip install -e ".[sheets]"
+# Optional: OCR text from PNG/JPG design uploads (also install the Tesseract engine)
+pip install -e ".[design]"
+# Optional: export test cases to PDF and requirement-gap reports to PDF/Excel
 pip install -e ".[export]"
 # Optional: run the test suite
 pip install -e ".[dev]"
@@ -342,6 +346,176 @@ limitations, functionality, or root causes.
 The web UI includes a **Release Notes Gap Analyzer** tab with separate paste
 and upload inputs for both documents, release-scope validation, an
 evidence-backed findings table, and Markdown/JSON downloads.
+
+## Requirement Gap Analysis (multiple documents)
+
+This is a separate flow from the single-document gap analysis above. Upload a
+BRD, FSD, user stories, design files, and logic sheets, choose a domain, and
+get two reports:
+
+1. **Gaps among the uploaded documents** — missing coverage (a requirement
+   mentioned in one document but missing in another), inconsistencies,
+   contradictory statements, duplicate requirements, and missing sections
+   expected for that document type. Each finding cites the source documents.
+2. **Standards readiness assessment** for the domain and frameworks selected
+   for the run. The checklist is the controlled library in
+   `src/reviewer_agent/standards_library/`. Each entry has an ID, framework
+   and version, reference, paraphrased requirement, applicability, and source
+   link. The report is not a compliance certification. Applicable frameworks
+   are assessed only when selected.
+
+Report 1 classifies gaps as Missing, Partial, Ambiguous, or Conflicting.
+Duplicate requirements and missing sections stay in that same report.
+Each finding cites the source document and a page, section, sheet and row,
+or design frame.
+
+The run also shows the requirements extracted automatically from every
+upload. You can mark two uploads as an older and a newer version of the same
+document and see added, removed, and changed requirements. The older upload
+is used for that comparison. Gap and standards checks use the current
+documents, including the newer version. Excel and PDF downloads contain the
+same gap report.
+
+V1.1 adds four results to the same Requirement Gap Analysis run:
+
+1. **Requirement quality scores.** Each extracted requirement or logic rule
+   is scored from 0 to 100 for clarity, testability, completeness, atomicity,
+   and consistency, plus an overall score. Each score lists the reasons that
+   raised or lowered it, such as vague wording, a missing measurable
+   condition, or a conflict already found in the uploaded set.
+2. **Draft test scenarios.** Scenarios are drafted from the extracted
+   requirements and from missing, partial, and conflicting gaps. When no LLM
+   key is configured, generation is heuristic and includes positive,
+   negative, boundary, and gap scenarios. When `OPENAI_API_KEY` or
+   `REVIEWER_LLM_API_KEY` is configured, the model drafts the scenarios.
+   Invalid model answers are dropped and the heuristic drafts are kept.
+3. **Requirement traceability matrix.** Each row is one requirement, with
+   its source document and whether it appears in the BRD, FSD, user stories,
+   design, logic sheet, and drafted test scenarios. The matrix is shown in
+   the UI and included in the Excel and PDF exports.
+4. **Security and NFR gap analysis.** A separate report covers security,
+   performance and scalability, availability and reliability, accessibility,
+   usability, browser and device compatibility, backup and disaster
+   recovery, data privacy, logging and monitoring, and maintainability.
+   Each category is marked covered, partial, or missing, with evidence,
+   document references, flags for vague or unmeasurable statements, and a
+   recommendation. Non-functional statements are collected with the V1 NFR
+   extractor.
+
+The CLI writes `quality-scores.md`, `test-scenarios.md`,
+`traceability-matrix.md`, and `nfr-report.md` next to the V1 reports.
+
+Report 1 needs at least two artifacts. Report 2 can run on whatever set was
+uploaded.
+
+### Standards library
+
+| Framework | Version | ID | Domains | Checks |
+|---|---|---|---|---|
+| PCI DSS | 4.0.1 | `pci-dss` | BFS, Retail | 13 |
+| ISO/IEC 27001 | 2022 | `iso-27001` | BFS, Insurance | 12 |
+| RBI Digital Payment Security Controls | 2026 (updated 1 October 2026) | `rbi-dpsc` | BFS | 14 |
+| IRDAI Information and Cyber Security Guidelines | 2.0 (April 2026) | `irdai-ics` | Insurance | 13 |
+| IRDAI Master Circular on Protection of Policyholders' Interests | 2024 | `irdai-pphi` | Insurance | 14 |
+| OWASP Top 10 | 2025 | `owasp-top-10` | Retail, CMS | 10 |
+| Digital Personal Data Protection Act | 2023 | `dpdp` | Retail | 12 |
+| GAMP 5 | Second Edition | `gamp-5` | Life Science | 13 |
+| 21 CFR Part 11 | current eCFR | `cfr-part-11` | Life Science | 12 |
+| EU GMP Annex 11 | Revision 1 (January 2011) | `eu-gmp-annex-11` | Life Science | 13 |
+| ALCOA+ | MHRA GxP data integrity guidance, March 2018 | `alcoa-plus` | Life Science | 9 |
+| OWASP ASVS | 5.0.0 | `owasp-asvs` | CMS | 16 |
+| WCAG 2.2 | 2.2 | `wcag-22` | CMS | 13 |
+| Core Web Vitals | current web.dev guidance | `core-web-vitals` | CMS | 3 |
+
+Each framework is stored once in `standards_library/frameworks/`, so a
+framework shared by several domains has the same checks everywhere. The web UI
+can browse the library. See `standards_library/README.md` to add a domain or
+framework.
+
+### What each upload accepts
+
+- **BRD, FSD, user stories:** `.md`, `.txt`, `.docx`, `.pdf`. Headings,
+  requirement IDs (such as `BR-101`), bullets, numbered lists, and DOCX or
+  Markdown tables are recognized. Background sections such as introductions,
+  glossaries, and revision history are skipped.
+- **Design files:** PDF, PNG/JPG, plain text, or a JSON export. Visible text
+  and labels are extracted from the upload. A Figma URL is optional and is
+  used only when `FIGMA_ACCESS_TOKEN` or `FIGMA_TOKEN` is already configured.
+  Uploads work without a token. PNG/JPG text extraction needs the `design`
+  extra and the Tesseract OCR engine.
+- **Logic sheets:** `.csv` and `.xlsx`, read as structured rules (columns
+  such as rule id, field, condition, and outcome), not as Markdown.
+
+```bash
+pip install -e ".[web,docs,sheets,design,export]"
+reviewer-agent serve
+```
+
+In the web UI, open **Requirement Gap Analysis**, click **Load sample set**,
+optionally click **Load sample versions**, choose a domain, and run the
+analysis.
+
+CLI:
+
+```bash
+reviewer-agent requirement-gaps --sample --sample-versions --domain bfs --output-dir ./gap-out
+```
+
+```bash
+reviewer-agent requirement-gaps \
+    --brd brd.md --fsd fsd.md --stories stories.md \
+    --design design_export.json --logic logic_sheet.xlsx \
+    --older brd_v1.md --newer brd.md --version-kind brd \
+    --domain bfs --framework iso-27001 --framework pci-dss --output-dir ./gap-out
+```
+
+`--sample` loads `brd.md`, `fsd.md`, `user_stories.md`, `design_export.json`,
+and `logic_sheet.csv` from `examples/requirement_gap/`. `--sample-versions`
+compares `brd_v1.md` with `brd.md`. The same folder also has `design_notes.txt`,
+`design_screen.png`, and `logic_sheet.xlsx` for a manual upload. The sample
+pack is a small retail-banking set with intentional gaps: a duplicated
+password rule, a daily-limit conflict, a missing email notification, a design
+label that the stories never mention, and BRD sections that the sample BRD
+leaves out.
+
+The output directory also receives `requirement-gaps.xlsx` and
+`requirement-gaps.pdf`. Mark two uploads with `--older` and `--newer` to
+list added, removed, and changed requirements.
+
+### Optional LLM assessment
+
+With `--use-llm` (or the checkbox in the UI), the `llm` extra, and an API key,
+the extracted requirements are sent in chunks to the configured model, which
+assesses each selected standards entry. Answers count only when they name a
+selected library ID and point to real extracted statements; the evidence shown
+is copied from your documents. Invalid answers are dropped. At most about
+190,000 characters are reviewed per run. Report 1 is always heuristic, and any
+entry the LLM does not validly assess keeps its heuristic result.
+
+### Limitations of the heuristic analysis
+
+- Coverage between documents is measured by shared vocabulary. A requirement
+  restated in different words can be reported missing, and two statements that
+  share words but mean different things can look covered. The traceability
+  matrix uses the same matching.
+- Quality scores, heuristic test scenarios, and the NFR category report are
+  wording checks. They do not execute tests or certify that a requirement is
+  well written.
+- LLM scenario generation needs a configured API key and the `llm` extra. If
+  the model call fails, the heuristic scenarios are shown.
+- Numeric and required/optional conflicts are found only for a few known
+  constraints or between closely worded statements.
+- Standards checks rely on curated phrases within a single statement. Unusual
+  wording, or a control spread across several statements, is missed. A match
+  shows the topic is addressed; it does not prove the control is complete.
+  Negation is handled only for common exclusions such as "out of scope".
+- Only some numeric thresholds are compared automatically.
+- The library is a curated subset of each framework. ISO/IEC 27001 and GAMP 5
+  are paywalled, so their entries are based on public summaries and tables of
+  contents.
+- Extraction is tuned for English documents. Complex PDF tables and
+  multi-column layouts can be split incorrectly, scanned PDFs are unsupported,
+  and the PDF export replaces characters outside Western European encodings.
 
 ## Running tests
 

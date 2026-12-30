@@ -36,6 +36,22 @@ from .test_case_export import render_json as render_tc_json
 from .test_case_export import render_markdown as render_tc_markdown
 from .test_case_export import render_pdf as render_tc_pdf
 from .test_case_generator import generate_test_case_suite
+from .artifact_ingest import ArtifactIngestError, ingest_path
+from .requirement_gap_export import GapExportError, render_gap_excel, render_gap_pdf
+from .standards_library import domain_choices
+from .requirement_gap import load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
+from .requirement_gap_models import ArtifactKind
+from .requirement_gap_report import (
+    render_bundle_json,
+    render_cross_document_markdown,
+    render_extracted_markdown,
+    render_nfr_markdown,
+    render_quality_markdown,
+    render_standards_markdown,
+    render_test_scenarios_markdown,
+    render_traceability_markdown,
+    render_version_markdown,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -149,6 +165,81 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["markdown", "json"],
         default="markdown",
         help="Output format (default: markdown).",
+    )
+
+    gap_docs_parser = sub.add_parser(
+        "requirement-gaps",
+        help="Compare BRD, FSD, user stories, designs, and logic sheets against the standards library.",
+    )
+    gap_docs_parser.add_argument("--brd", action="append", default=[], help="BRD file (.md/.txt/.docx/.pdf). Repeatable.")
+    gap_docs_parser.add_argument("--fsd", action="append", default=[], help="FSD file (.md/.txt/.docx/.pdf). Repeatable.")
+    gap_docs_parser.add_argument(
+        "--stories", action="append", default=[], help="User-story file (.md/.txt/.docx/.pdf). Repeatable."
+    )
+    gap_docs_parser.add_argument(
+        "--design",
+        action="append",
+        default=[],
+        help="Design upload: PDF, PNG/JPG, text, or JSON export. Repeatable. No Figma token required.",
+    )
+    gap_docs_parser.add_argument(
+        "--logic",
+        action="append",
+        default=[],
+        help="Logic sheet (.csv or .xlsx), read as structured rules. Repeatable.",
+    )
+    gap_docs_parser.add_argument(
+        "--figma-url",
+        default=None,
+        help="Optional Figma file URL. Used only when FIGMA_ACCESS_TOKEN or FIGMA_TOKEN is already set.",
+    )
+    gap_docs_parser.add_argument(
+        "--domain",
+        default="bfs",
+        choices=[domain_id for domain_id, _label in domain_choices()],
+        help="Domain from the standards library (default: bfs).",
+    )
+    gap_docs_parser.add_argument(
+        "--framework",
+        action="append",
+        default=[],
+        help="Framework id to assess. Repeatable. Defaults to the domain's core frameworks.",
+    )
+    gap_docs_parser.add_argument(
+        "--sample",
+        action="store_true",
+        help="Load the bundled requirement-gap sample set.",
+    )
+    gap_docs_parser.add_argument("--older", default=None, help="Older version of a document to compare.")
+    gap_docs_parser.add_argument("--newer", default=None, help="Newer version of the same document.")
+    gap_docs_parser.add_argument(
+        "--version-kind",
+        default="brd",
+        choices=["brd", "fsd", "user_stories", "design", "logic_sheet"],
+        help="Document type for --older/--newer (default: brd).",
+    )
+    gap_docs_parser.add_argument(
+        "--sample-versions",
+        action="store_true",
+        help="Compare the bundled older and newer BRD samples.",
+    )
+    gap_docs_parser.add_argument(
+        "--use-llm",
+        action="store_true",
+        help="If an API key is configured, assess each standards entry with the LLM. Test scenarios also use the LLM when a key is configured. Falls back to heuristics.",
+    )
+    gap_docs_parser.add_argument(
+        "--format",
+        "-f",
+        choices=["markdown", "json", "xlsx", "pdf"],
+        default="markdown",
+        help="Output format (default: markdown). xlsx and pdf need --output-dir.",
+    )
+    gap_docs_parser.add_argument(
+        "--output-dir",
+        "-o",
+        default=None,
+        help="Directory for the gap reports, Excel workbook, and PDF. Defaults to stdout.",
     )
 
     serve_parser = sub.add_parser("serve", help="Launch the web UI for interactive code reviews.")
@@ -362,6 +453,130 @@ def run_release_gap_analysis(args: argparse.Namespace) -> int:
     return 0 if report.comparison_completed else 1
 
 
+def run_requirement_gaps_command(args: argparse.Namespace) -> int:
+    examples_root = Path(__file__).resolve().parent.parent.parent / "examples"
+    artifacts = []
+    older_version = None
+    newer_version = None
+    try:
+        if args.sample:
+            artifacts.extend(load_sample_artifacts(examples_root))
+        for kind, paths in (
+            (ArtifactKind.BRD, args.brd),
+            (ArtifactKind.FSD, args.fsd),
+            (ArtifactKind.USER_STORIES, args.stories),
+            (ArtifactKind.DESIGN, args.design),
+            (ArtifactKind.LOGIC_SHEET, args.logic),
+        ):
+            for path in paths:
+                artifacts.append(ingest_path(kind, path))
+        if args.sample_versions:
+            older_version, newer_version = load_sample_versions(examples_root)
+        elif args.older or args.newer:
+            if not args.older or not args.newer:
+                raise ArtifactIngestError("Provide both --older and --newer to compare document versions.")
+            version_kind = ArtifactKind(args.version_kind)
+            older_version = ingest_path(version_kind, args.older)
+            newer_version = ingest_path(version_kind, args.newer)
+        bundle = run_requirement_gap_analysis(
+            artifacts,
+            domain_id=args.domain,
+            use_llm=args.use_llm,
+            figma_url=args.figma_url,
+            older_version=older_version,
+            newer_version=newer_version,
+            framework_ids=args.framework,
+        )
+    except (ArtifactIngestError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    extracted = render_extracted_markdown(bundle)
+    version_md = render_version_markdown(bundle.version_comparison) if bundle.version_comparison else ""
+    if args.format == "json":
+        rendered_one = render_bundle_json(bundle)
+        rendered_two = None
+    else:
+        rendered_one = render_cross_document_markdown(bundle.cross_document)
+        rendered_two = render_standards_markdown(bundle.standards)
+
+    if args.format in {"xlsx", "pdf"} and not args.output_dir:
+        print("error: --format xlsx and --format pdf require --output-dir.", file=sys.stderr)
+        return 2
+
+    if args.output_dir:
+        out = Path(args.output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        if args.format in {"xlsx", "pdf"}:
+            try:
+                payload = render_gap_excel(bundle) if args.format == "xlsx" else render_gap_pdf(bundle)
+            except GapExportError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return 2
+            target = out / ("requirement-gaps.xlsx" if args.format == "xlsx" else "requirement-gaps.pdf")
+            target.write_bytes(payload)
+            print(f"Report written to {target}")
+            return 0
+        if args.format == "json":
+            target = out / "requirement-gaps.json"
+            target.write_text(rendered_one, encoding="utf-8")
+            print(f"Report written to {target}")
+        else:
+            first = out / "report-1-document-gaps.md"
+            second = out / "report-2-standards-readiness.md"
+            extracted_path = out / "extracted-requirements.md"
+            first.write_text(rendered_one, encoding="utf-8")
+            second.write_text(rendered_two or "", encoding="utf-8")
+            extracted_path.write_text(extracted, encoding="utf-8")
+            extra_reports = []
+            if bundle.quality:
+                quality_path = out / "quality-scores.md"
+                quality_path.write_text(render_quality_markdown(bundle.quality), encoding="utf-8")
+                extra_reports.append(quality_path)
+            if bundle.test_scenarios:
+                scenario_path = out / "test-scenarios.md"
+                scenario_path.write_text(render_test_scenarios_markdown(bundle.test_scenarios), encoding="utf-8")
+                extra_reports.append(scenario_path)
+            if bundle.traceability:
+                matrix_path = out / "traceability-matrix.md"
+                matrix_path.write_text(render_traceability_markdown(bundle.traceability), encoding="utf-8")
+                extra_reports.append(matrix_path)
+            if bundle.nfr:
+                nfr_path = out / "nfr-report.md"
+                nfr_path.write_text(render_nfr_markdown(bundle.nfr), encoding="utf-8")
+                extra_reports.append(nfr_path)
+            try:
+                (out / "requirement-gaps.xlsx").write_bytes(render_gap_excel(bundle))
+                (out / "requirement-gaps.pdf").write_bytes(render_gap_pdf(bundle))
+            except GapExportError as exc:
+                print(f"warning: {exc}", file=sys.stderr)
+            print(f"Reports written to {first}, {second}, and {extracted_path}")
+            for path in extra_reports:
+                print(f"Report written to {path}")
+            if version_md:
+                version_path = out / "version-comparison.md"
+                version_path.write_text(version_md, encoding="utf-8")
+                print(f"Version comparison written to {version_path}")
+    else:
+        if args.format == "json":
+            print(rendered_one)
+        else:
+            print(extracted)
+            print(rendered_one)
+            print(rendered_two)
+            if bundle.quality:
+                print(render_quality_markdown(bundle.quality))
+            if bundle.test_scenarios:
+                print(render_test_scenarios_markdown(bundle.test_scenarios))
+            if bundle.traceability:
+                print(render_traceability_markdown(bundle.traceability))
+            if bundle.nfr:
+                print(render_nfr_markdown(bundle.nfr))
+            if version_md:
+                print(version_md)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -373,6 +588,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_generate_test_cases(args)
     if args.command == "release-gap-analysis":
         return run_release_gap_analysis(args)
+    if args.command == "requirement-gaps":
+        return run_requirement_gaps_command(args)
     if args.command == "serve":
         return run_serve(args)
     parser.print_help()

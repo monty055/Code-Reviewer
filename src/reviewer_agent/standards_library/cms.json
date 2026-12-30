@@ -1,0 +1,27 @@
+{
+  "domain_id": "cms",
+  "label": "CMS",
+  "id_prefix": "CMS",
+  "frameworks": [
+    {
+      "framework_id": "owasp-asvs",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "owasp-top-10",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "wcag-22",
+      "selection": "core",
+      "default_selected": true
+    },
+    {
+      "framework_id": "core-web-vitals",
+      "selection": "core",
+      "default_selected": true
+    }
+  ]
+}
