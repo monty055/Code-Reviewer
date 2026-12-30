@@ -245,6 +245,7 @@ As a user, I want ... so that ...
             Upload a BRD, FSD, user stories, design files, and logic sheets.
             Report 1 needs at least two artifacts and lists missing, partial, ambiguous, and conflicting gaps with document references. Report 2 is a readiness assessment against the selected standards-library frameworks. It is not a compliance certification.
             The same run also scores each extracted requirement, drafts test scenarios, builds a traceability matrix, and writes a separate security and NFR report.
+            V2 adds Jira import, change impact analysis, historical benchmarking, and a release readiness dashboard. The dashboard is a readiness assessment, not a certification.
             Design uploads can be PDF, PNG/JPG, text, or JSON. A Figma URL is optional and works only when a Figma token is already configured.
           </p>
           <p id="gap-sample-status" class="file-name"></p>
@@ -281,6 +282,43 @@ As a user, I want ... so that ...
           </p>
 
           <div class="panel__header">
+            <h2>Jira user stories</h2>
+          </div>
+          <p class="hint" id="jira-status-hint">{{ jira_status_message }}</p>
+          <div class="artifact-grid">
+            <label class="artifact-slot">
+              <span>Jira URL</span>
+              <input type="url" id="jira-url" placeholder="https://your-domain.atlassian.net" autocomplete="off" />
+            </label>
+            <label class="artifact-slot">
+              <span>Jira email</span>
+              <input type="email" id="jira-email" placeholder="you@example.com" autocomplete="username" />
+            </label>
+            <label class="artifact-slot">
+              <span>Jira API token</span>
+              <input type="password" id="jira-token" placeholder="Stored only for this server process" autocomplete="new-password" />
+            </label>
+          </div>
+          <div class="download-buttons" style="margin-bottom:12px;">
+            <button type="button" id="save-jira-settings" class="secondary-button">Save Jira settings</button>
+            <button type="button" id="clear-jira-settings" class="secondary-button">Clear saved settings</button>
+          </div>
+          <div class="artifact-grid">
+            <label class="artifact-slot">
+              <span>Jira project key</span>
+              <input type="text" id="jira-project" placeholder="BANK" />
+            </label>
+            <label class="artifact-slot">
+              <span>Or JQL</span>
+              <input type="text" id="jira-jql" placeholder='project = BANK AND issuetype = Story' />
+            </label>
+          </div>
+          <div class="download-buttons" style="margin-bottom:12px;">
+            <button type="button" id="import-jira-stories" class="secondary-button">Import Jira user stories</button>
+          </div>
+          <p id="jira-import-status" class="file-name"></p>
+
+          <div class="panel__header">
             <h2>Compare two versions of one document</h2>
             <button type="button" id="load-gap-versions" class="link-button">Load sample versions</button>
           </div>
@@ -312,6 +350,10 @@ As a user, I want ... so that ...
       <section class="options">
         <div class="options__row">
           <label>
+            Project name
+            <input type="text" id="gap-project-name" value="default" />
+          </label>
+          <label>
             Domain
             <select id="gap-domain">
               {% for domain_id, label in domains %}
@@ -332,6 +374,52 @@ As a user, I want ... so that ...
       </section>
 
       <section id="req-gap-error" class="error-box hidden"></section>
+
+      <section id="readiness-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Release readiness dashboard</h2>
+            <p id="readiness-meta"></p>
+            <p class="hint" id="readiness-disclaimer"></p>
+          </div>
+        </div>
+        <div id="readiness-metrics" class="readiness-grid"></div>
+        <div id="readiness-blockers" class="feature-cards"></div>
+        <div class="download-buttons" style="margin-top:14px;">
+          <input type="text" id="jira-issue-project" placeholder="Jira project key for new issues" />
+          <button type="button" id="create-jira-issues" class="secondary-button">Create Jira issues for gap findings</button>
+        </div>
+        <p id="jira-create-status" class="file-name"></p>
+      </section>
+
+      <section id="impact-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Change impact analysis</h2>
+            <p id="impact-meta"></p>
+          </div>
+        </div>
+        <div id="impact-findings" class="feature-cards"></div>
+      </section>
+
+      <section id="benchmark-section" class="results hidden">
+        <div class="results__summary">
+          <div class="results__summary-text">
+            <h2>Historical project benchmarking</h2>
+            <p id="benchmark-meta"></p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="criteria-table" id="benchmark-table">
+            <thead>
+              <tr>
+                <th>Metric</th><th>Current</th><th>Previous</th><th>Delta</th><th>Direction</th><th>Trend</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-table-body"></tbody>
+          </table>
+        </div>
+      </section>
 
       <section id="quality-section" class="results hidden">
         <div class="results__summary">

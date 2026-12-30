@@ -8,3 +8,4 @@ dist/
 .venv/
 venv/
 *.report.md
+.requirement-gap-history/

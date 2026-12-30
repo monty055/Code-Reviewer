@@ -50,14 +50,20 @@ from .standards_library import domain_choices, library_as_dict, load_library
 from .requirement_gap import SAMPLE_FILES, load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
 from .requirement_gap_models import ArtifactKind
 from .requirement_gap_report import (
+    benchmark_dict,
+    change_impact_dict,
     nfr_dict,
     quality_dict,
+    readiness_dict,
+    render_benchmark_markdown,
     render_bundle_json,
+    render_change_impact_markdown,
     render_cross_document_json,
     render_cross_document_markdown,
     render_extracted_markdown,
     render_nfr_markdown,
     render_quality_markdown,
+    render_readiness_markdown,
     render_standards_json,
     render_standards_markdown,
     render_test_scenarios_markdown,
@@ -67,6 +73,16 @@ from .requirement_gap_report import (
     traceability_dict,
     version_comparison_dict,
 )
+from .jira_integration import (
+    JiraError,
+    clear_runtime_settings,
+    create_gap_issues,
+    import_user_stories,
+    jira_configured,
+    jira_status,
+    save_runtime_settings,
+)
+from .run_history import load_runs
 
 PACKAGE_DIR = Path(__file__).parent
 EXAMPLES_DIR = PACKAGE_DIR.parent.parent / "examples"
@@ -86,13 +102,85 @@ def create_app() -> Flask:
             "index.html",
             llm_configured=is_configured(),
             figma_configured=bool(figma_token()),
+            jira_configured=jira_configured(),
+            jira_status_message=jira_status()["message"],
             domains=domain_choices(),
             library_version=load_library().library_version,
         )
 
     @app.get("/api/status")
     def status():
-        return jsonify({"llm_configured": is_configured(), "figma_configured": bool(figma_token())})
+        return jsonify(
+            {
+                "llm_configured": is_configured(),
+                "figma_configured": bool(figma_token()),
+                "jira": jira_status(),
+            }
+        )
+
+    @app.get("/api/jira/status")
+    def api_jira_status():
+        return jsonify(jira_status())
+
+    @app.post("/api/jira/settings")
+    def api_jira_settings():
+        payload = request.get_json(silent=True) or request.form
+        try:
+            status_payload = save_runtime_settings(
+                payload.get("url", ""),
+                payload.get("email", ""),
+                payload.get("api_token", "") or payload.get("token", ""),
+            )
+        except JiraError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify(status_payload)
+
+    @app.post("/api/jira/settings/clear")
+    def api_jira_settings_clear():
+        return jsonify(clear_runtime_settings())
+
+    @app.post("/api/jira/import")
+    def api_jira_import():
+        payload = request.get_json(silent=True) or request.form
+        try:
+            artifact = import_user_stories(
+                project=(payload.get("project") or "").strip(),
+                jql=(payload.get("jql") or "").strip(),
+            )
+        except JiraError as exc:
+            return jsonify({"error": str(exc), "configured": jira_configured()}), 400
+        return jsonify(
+            {
+                "filename": artifact.filename,
+                "item_count": len(artifact.items),
+                "text": artifact.text,
+                "notes": artifact.notes,
+            }
+        )
+
+    @app.get("/api/requirement-gaps/history")
+    def api_requirement_gap_history():
+        project_name = (request.args.get("project_name") or "default").strip() or "default"
+        runs = load_runs(project_name)
+        return jsonify(
+            {
+                "project_name": project_name,
+                "runs": [
+                    {
+                        "run_id": run.run_id,
+                        "saved_at": run.saved_at,
+                        "domain_label": run.domain_label,
+                        "metrics": {
+                            "gap_count": run.metrics.gap_count,
+                            "quality_average": run.metrics.quality_average,
+                            "standards_readiness": run.metrics.standards_readiness,
+                            "nfr_coverage": run.metrics.nfr_coverage,
+                        },
+                    }
+                    for run in runs
+                ],
+            }
+        )
 
     @app.get("/api/domains")
     def domains():
@@ -309,6 +397,12 @@ def create_app() -> Flask:
             use_llm = request.form.get("use_llm") == "true"
             figma_url = (request.form.get("figma_url") or "").strip() or None
             older_version, newer_version = _load_version_pair(request)
+            jira_artifact = _jira_stories_from_request(request)
+            if jira_artifact is not None:
+                artifacts.append(jira_artifact)
+            import secrets
+
+            run_id = secrets.token_urlsafe(16)
             bundle = run_requirement_gap_analysis(
                 artifacts,
                 domain_id=domain_id,
@@ -317,18 +411,20 @@ def create_app() -> Flask:
                 older_version=older_version,
                 newer_version=newer_version,
                 framework_ids=framework_ids,
+                jira_project=(request.form.get("jira_project") or "").strip() or None,
+                jira_jql=(request.form.get("jira_jql") or "").strip() or None,
+                project_name=(request.form.get("project_name") or "default").strip() or "default",
+                run_id=run_id,
             )
-        except (ArtifactIngestError, ValueError) as exc:
+        except (ArtifactIngestError, ValueError, JiraError) as exc:
             return jsonify({"error": str(exc)}), 400
         except Exception as exc:  # pragma: no cover - defensive catch-all for the UI
             app.logger.exception("Requirement gap analysis failed")
             return jsonify({"error": f"Unexpected error: {exc}"}), 500
 
         import json as _json
-        import secrets
 
         # Keep recent runs so an export matches the report on screen.
-        run_id = secrets.token_urlsafe(16)
         recent_runs[run_id] = bundle
         while len(recent_runs) > 10:
             recent_runs.pop(next(iter(recent_runs)), None)
@@ -366,9 +462,35 @@ def create_app() -> Flask:
                 else render_traceability_markdown(bundle.traceability),
                 "nfr_report": None if bundle.nfr is None else nfr_dict(bundle.nfr),
                 "nfr_markdown": None if bundle.nfr is None else render_nfr_markdown(bundle.nfr),
+                "change_impact": None if bundle.change_impact is None else change_impact_dict(bundle.change_impact),
+                "change_impact_markdown": None
+                if bundle.change_impact is None
+                else render_change_impact_markdown(bundle.change_impact),
+                "benchmark": None if bundle.benchmark is None else benchmark_dict(bundle.benchmark),
+                "benchmark_markdown": None if bundle.benchmark is None else render_benchmark_markdown(bundle.benchmark),
+                "readiness": None if bundle.readiness is None else readiness_dict(bundle.readiness),
+                "readiness_markdown": None if bundle.readiness is None else render_readiness_markdown(bundle.readiness),
+                "project_name": bundle.project_name,
                 "bundle": _json.loads(render_bundle_json(bundle)),
             }
         )
+
+    @app.post("/api/jira/create-issues")
+    def api_jira_create_issues():
+        payload = request.get_json(silent=True) or request.form
+        run_id = (payload.get("run_id") or "").strip()
+        bundle = recent_runs.get(run_id)
+        if bundle is None:
+            return jsonify({"error": "Run the requirement gap analysis first, then create Jira issues."}), 400
+        try:
+            created = create_gap_issues(
+                bundle,
+                project=(payload.get("project") or "").strip(),
+                issue_type=(payload.get("issue_type") or "Task").strip() or "Task",
+            )
+        except JiraError as exc:
+            return jsonify({"error": str(exc), "configured": jira_configured()}), 400
+        return jsonify({"created": created, "count": len(created)})
 
     @app.post("/api/requirement-gaps/export")
     def api_requirement_gaps_export():
@@ -386,6 +508,8 @@ def create_app() -> Flask:
                     older_version=older_version,
                     newer_version=newer_version,
                     framework_ids=request.form.getlist("framework"),
+                    project_name=(request.form.get("project_name") or "default").strip() or "default",
+                    save_history=False,
                 )
             if export_format == "pdf":
                 payload = render_gap_pdf(bundle)
@@ -480,11 +604,26 @@ def _load_requirement_gap_artifacts(req):
     has_versions = req.form.get("use_sample_versions") == "true" or (
         req.files.get("older_file") and req.files.get("newer_file")
     )
-    if not artifacts and not (req.form.get("figma_url") or "").strip() and not has_versions:
+    has_jira = bool(
+        (req.form.get("jira_project") or "").strip()
+        or (req.form.get("jira_jql") or "").strip()
+        or (req.form.get("jira_stories_text") or "").strip()
+    )
+    if not artifacts and not (req.form.get("figma_url") or "").strip() and not has_versions and not has_jira:
         raise ArtifactIngestError(
-            "Upload at least one artifact, load the sample set, or provide a Figma URL when a token is configured."
+            "Upload at least one artifact, load the sample set, import Jira stories, or provide a Figma URL when a token is configured."
         )
     return artifacts
+
+
+def _jira_stories_from_request(req):
+    text = (req.form.get("jira_stories_text") or "").strip()
+    if not text:
+        return None
+    from .artifact_ingest import ingest_bytes
+
+    filename = (req.form.get("jira_stories_filename") or "jira-user-stories.md").strip() or "jira-user-stories.md"
+    return ingest_bytes(ArtifactKind.USER_STORIES, filename, text.encode("utf-8"))
 
 
 def _load_version_pair(req):

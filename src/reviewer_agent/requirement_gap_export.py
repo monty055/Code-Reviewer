@@ -169,6 +169,48 @@ def render_gap_excel(bundle: RequirementGapBundle) -> bytes:
             ],
             [32, 12, 40, 50, 50, 70],
         )
+    if bundle.change_impact:
+        sheet(
+            "Change impact",
+            ["Change", "ID", "Older", "Newer", "Documents", "Requirements", "Design frames", "Logic rules", "Test scenarios", "Traceability rows"],
+            [
+                [
+                    impact.change,
+                    impact.item_id,
+                    impact.older_text,
+                    impact.newer_text,
+                    "; ".join(item.identifier for item in impact.affected_documents),
+                    "; ".join(item.identifier for item in impact.affected_requirements),
+                    "; ".join(item.identifier for item in impact.affected_design_frames),
+                    "; ".join(item.identifier for item in impact.affected_logic_rules),
+                    "; ".join(item.identifier for item in impact.affected_test_scenarios),
+                    "; ".join(item.identifier for item in impact.affected_traceability_rows),
+                ]
+                for impact in bundle.change_impact.impacts
+            ],
+            [12, 12, 40, 40, 28, 28, 24, 24, 24, 24],
+        )
+    if bundle.readiness:
+        sheet(
+            "Release readiness",
+            ["Field", "Value"],
+            [
+                ["Status", bundle.readiness.status],
+                ["Disclaimer", bundle.readiness.disclaimer],
+                ["High gaps", bundle.readiness.open_gaps_by_severity.get("High", 0)],
+                ["Medium gaps", bundle.readiness.open_gaps_by_severity.get("Medium", 0)],
+                ["Low gaps", bundle.readiness.open_gaps_by_severity.get("Low", 0)],
+                ["Standards readiness", bundle.readiness.standards_readiness],
+                ["NFR coverage", bundle.readiness.nfr_coverage],
+                ["Quality average", bundle.readiness.quality_average],
+                ["Traceability coverage", bundle.readiness.traceability_coverage],
+                *[
+                    ["Blocking item", f"{item.severity} / {item.source}: {item.title}"]
+                    for item in bundle.readiness.blocking_items
+                ],
+            ],
+            [24, 100],
+        )
 
     buffer = io.BytesIO()
     workbook.save(buffer)
@@ -285,6 +327,36 @@ def render_gap_pdf(bundle: RequirementGapBundle) -> bytes:
             if item.evidence:
                 story.append(para(_evidence_text(item.evidence), "Evidence:"))
             story.append(Spacer(1, 3))
+
+    if bundle.change_impact:
+        story.append(Paragraph("Change impact analysis", heading))
+        story.append(para(
+            f"{bundle.change_impact.older_document} to {bundle.change_impact.newer_document}: "
+            f"{bundle.change_impact.impact_count} changed requirement(s)."
+        ))
+        for impact in bundle.change_impact.impacts:
+            story.append(para(impact.newer_text or impact.older_text, f"{impact.change} {impact.item_id}."))
+            story.append(para(
+                "Documents: " + ", ".join(item.identifier for item in impact.affected_documents) + ". "
+                "Design frames: " + ", ".join(item.identifier for item in impact.affected_design_frames) + ". "
+                "Logic rules: " + ", ".join(item.identifier for item in impact.affected_logic_rules) + ". "
+                "Test scenarios: " + ", ".join(item.identifier for item in impact.affected_test_scenarios) + "."
+            ))
+            story.append(Spacer(1, 3))
+
+    if bundle.readiness:
+        story.append(Paragraph("Release readiness dashboard", heading))
+        story.append(para(bundle.readiness.disclaimer))
+        story.append(para(bundle.readiness.status, "Status:"))
+        story.append(para(
+            f"High {bundle.readiness.open_gaps_by_severity.get('High', 0)}, "
+            f"Medium {bundle.readiness.open_gaps_by_severity.get('Medium', 0)}, "
+            f"Low {bundle.readiness.open_gaps_by_severity.get('Low', 0)}. "
+            f"Standards {bundle.readiness.standards_readiness}, NFR {bundle.readiness.nfr_coverage}, "
+            f"quality {bundle.readiness.quality_average}, traceability {bundle.readiness.traceability_coverage}."
+        ))
+        for item in bundle.readiness.blocking_items:
+            story.append(para(item.detail, f"{item.severity} / {item.source}: {item.title}."))
 
     story.append(Paragraph("Appendix: Extracted requirements", heading))
     for row in extracted_requirement_list(bundle.artifacts):

@@ -18,11 +18,15 @@ from .advanced_analysis import (
     find_missing_sections,
 )
 from .artifact_ingest import ArtifactIngestError, ingest_figma_url, ingest_path
+from .change_impact import analyze_change_impact
 from .cross_document import compare_artifacts
+from .jira_integration import JiraError, import_user_stories, jira_configured
 from .llm_client import is_configured
 from .nfr_analysis import analyze_nfr_gaps
 from .quality_scoring import score_requirements
+from .release_readiness import assess_release_readiness
 from .requirement_gap_models import Artifact, ArtifactKind, RequirementGapBundle, VersionComparison
+from .run_history import record_and_benchmark
 from .standards_analysis import analyze_standards
 from .standards_library import selected_entries
 from .standards_llm import apply_llm_assessment
@@ -72,6 +76,12 @@ def run_requirement_gap_analysis(
     older_version: Artifact | None = None,
     newer_version: Artifact | None = None,
     framework_ids: list[str] | None = None,
+    jira_project: str | None = None,
+    jira_jql: str | None = None,
+    project_name: str = "default",
+    save_history: bool = True,
+    history_dir: str | None = None,
+    run_id: str = "",
 ) -> RequirementGapBundle:
     domain, entries, _names = selected_entries(domain_id, framework_ids)
     loaded = list(artifacts)
@@ -79,6 +89,17 @@ def run_requirement_gap_analysis(
 
     if figma_url:
         loaded.append(ingest_figma_url(figma_url))
+
+    if jira_project or jira_jql:
+        if not jira_configured():
+            raise ArtifactIngestError(
+                "Jira is not configured. Set JIRA_URL, JIRA_EMAIL, and JIRA_API_TOKEN, "
+                "or enter them in the Jira settings form. File upload still works."
+            )
+        try:
+            loaded.append(import_user_stories(project=jira_project or "", jql=jira_jql or ""))
+        except JiraError as exc:
+            raise ArtifactIngestError(str(exc)) from exc
 
     version_comparison: VersionComparison | None = None
     if older_version and newer_version:
@@ -117,7 +138,7 @@ def run_requirement_gap_analysis(
     traceability = build_traceability_matrix(loaded, test_scenarios.scenarios)
     nfr = analyze_nfr_gaps(loaded)
 
-    return RequirementGapBundle(
+    bundle = RequirementGapBundle(
         domain_id=domain.domain_id,
         domain_label=domain.label,
         artifacts=loaded,
@@ -130,4 +151,16 @@ def run_requirement_gap_analysis(
         test_scenarios=test_scenarios,
         traceability=traceability,
         nfr=nfr,
+        project_name=project_name or "default",
+        run_id=run_id,
     )
+    bundle.change_impact = analyze_change_impact(bundle)
+    bundle.readiness = assess_release_readiness(bundle)
+    if save_history:
+        bundle.benchmark = record_and_benchmark(
+            bundle,
+            project_name=project_name or "default",
+            run_id=run_id,
+            directory=history_dir,
+        )
+    return bundle

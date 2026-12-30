@@ -39,6 +39,9 @@
   let useGapSampleSet = false;
   let useGapSampleVersions = false;
   let standardsLibrary = null;
+  let importedJiraStories = "";
+  let importedJiraFilename = "";
+  let lastGapRunId = "";
 
   const SEVERITY_CLASS = { High: "severity-pill--high", Medium: "severity-pill--medium", Low: "severity-pill--low" };
   const SEVERITY_EMOJI = { High: "🔴", Medium: "🟠", Low: "🟡" };
@@ -797,6 +800,11 @@
       $("gap-version-status").textContent = "Sample versions loaded: brd_v1.md (older) and brd.md (newer).";
     });
     $("run-requirement-gaps").addEventListener("click", runRequirementGapsUI);
+    $("save-jira-settings").addEventListener("click", saveJiraSettings);
+    $("clear-jira-settings").addEventListener("click", clearJiraSettings);
+    $("import-jira-stories").addEventListener("click", importJiraStories);
+    $("create-jira-issues").addEventListener("click", createJiraIssues);
+    refreshJiraStatus();
     ["older-file", "newer-file"].forEach((id) => {
       $(id).addEventListener("change", () => {
         useGapSampleVersions = false;
@@ -852,8 +860,17 @@
       form.append("framework", box.value);
     });
     form.append("use_llm", $("req-gap-use-llm").checked ? "true" : "false");
+    form.append("project_name", ($("gap-project-name").value || "default").trim() || "default");
     const figmaUrl = $("figma-url").value.trim();
     if (figmaUrl) form.append("figma_url", figmaUrl);
+    if (importedJiraStories) {
+      form.append("jira_stories_text", importedJiraStories);
+      form.append("jira_stories_filename", importedJiraFilename || "jira-user-stories.md");
+    }
+    const jiraProject = $("jira-project").value.trim();
+    const jiraJql = $("jira-jql").value.trim();
+    if (!importedJiraStories && jiraProject) form.append("jira_project", jiraProject);
+    if (!importedJiraStories && jiraJql) form.append("jira_jql", jiraJql);
     form.append("version_kind", $("version-kind").value);
     if (useGapSampleVersions) form.append("use_sample_versions", "true");
     const older = $("older-file").files[0];
@@ -894,6 +911,9 @@
     $("version-section").classList.add("hidden");
     $("report-1-section").classList.add("hidden");
     $("report-2-section").classList.add("hidden");
+    $("readiness-section").classList.add("hidden");
+    $("impact-section").classList.add("hidden");
+    $("benchmark-section").classList.add("hidden");
     setGapLoading(true, "Comparing uploaded artifacts and checking the standards library\u2026");
     $("run-requirement-gaps").disabled = true;
     try {
@@ -906,8 +926,12 @@
       }
       form.append("run_id", data.run_id || "");
       lastGapForm = form;
+      lastGapRunId = data.run_id || "";
       lastReport1Markdown = data.report_1_markdown || "";
       lastReport2Markdown = data.report_2_markdown || "";
+      renderReadiness(data);
+      renderChangeImpact(data);
+      renderBenchmark(data);
       renderExtracted(data);
       renderQuality(data);
       renderScenarios(data);
@@ -922,6 +946,190 @@
       setGapLoading(false);
       $("run-requirement-gaps").disabled = false;
     }
+  }
+
+  async function refreshJiraStatus() {
+    const res = await fetch("/api/jira/status");
+    if (!res.ok) return;
+    const data = await res.json();
+    $("jira-status-hint").textContent = data.message || "";
+  }
+
+  async function saveJiraSettings() {
+    const res = await fetch("/api/jira/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: $("jira-url").value.trim(),
+        email: $("jira-email").value.trim(),
+        api_token: $("jira-token").value,
+      }),
+    });
+    const data = await res.json();
+    $("jira-token").value = "";
+    if (!res.ok) {
+      showReqGapError(data.error || "Jira settings could not be saved.");
+      return;
+    }
+    $("jira-status-hint").textContent = data.message || "Jira settings saved.";
+  }
+
+  async function clearJiraSettings() {
+    const res = await fetch("/api/jira/settings/clear", { method: "POST" });
+    const data = await res.json();
+    $("jira-token").value = "";
+    $("jira-status-hint").textContent = data.message || "";
+  }
+
+  async function importJiraStories() {
+    $("jira-import-status").textContent = "";
+    const res = await fetch("/api/jira/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        project: $("jira-project").value.trim(),
+        jql: $("jira-jql").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      importedJiraStories = "";
+      importedJiraFilename = "";
+      $("jira-import-status").textContent = data.error || "Jira import failed. File upload still works.";
+      return;
+    }
+    importedJiraStories = data.text || "";
+    importedJiraFilename = data.filename || "jira-user-stories.md";
+    $("jira-import-status").textContent =
+      `Imported ${data.item_count || 0} statement(s) from ${importedJiraFilename}. File upload still works.`;
+  }
+
+  async function createJiraIssues() {
+    $("jira-create-status").textContent = "";
+    const res = await fetch("/api/jira/create-issues", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        run_id: lastGapRunId,
+        project: ($("jira-issue-project").value || $("jira-project").value || "").trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $("jira-create-status").textContent = data.error || "Jira issues could not be created.";
+      return;
+    }
+    const keys = (data.created || []).map((item) => item.key).join(", ");
+    $("jira-create-status").textContent = `Created ${data.count || 0} Jira issue(s)${keys ? `: ${keys}` : ""}.`;
+  }
+
+  function renderReadiness(data) {
+    const report = data.readiness;
+    if (!report) {
+      $("readiness-section").classList.add("hidden");
+      return;
+    }
+    $("readiness-meta").textContent = `Readiness status: ${report.status}.`;
+    $("readiness-disclaimer").textContent = report.disclaimer || "This is a readiness assessment, not a certification.";
+    const metrics = $("readiness-metrics");
+    const gaps = report.open_gaps_by_severity || {};
+    metrics.innerHTML = [
+      ["Open gaps", `${gaps.High || 0} high · ${gaps.Medium || 0} medium · ${gaps.Low || 0} low`],
+      ["Standards readiness", `${Math.round((report.standards_readiness || 0) * 100)}%`],
+      ["NFR coverage", `${Math.round((report.nfr_coverage || 0) * 100)}%`],
+      ["Quality average", report.quality_average],
+      ["Traceability coverage", `${Math.round((report.traceability_coverage || 0) * 100)}%`],
+      ["Status", report.status],
+    ].map(([label, value]) => `<div class="readiness-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`).join("");
+    const container = $("readiness-blockers");
+    container.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "feature-card open";
+    const lines = (report.blocking_items || []).map((item) =>
+      `<p class="evidence-cite"><strong>${escapeHtml(item.severity)} / ${escapeHtml(item.source)}:</strong> ${escapeHtml(item.title)}. ${escapeHtml(item.detail)}</p>`
+    ).join("") || "<p><em>No blocking items were listed.</em></p>";
+    card.innerHTML = `
+      <div class="feature-card__header">
+        <div class="feature-card__title"><strong>Blocking items</strong><span>${(report.blocking_items || []).length} item(s)</span></div>
+      </div>
+      <div class="feature-card__body" style="display:block;">${lines}</div>`;
+    container.appendChild(card);
+    $("readiness-section").classList.remove("hidden");
+  }
+
+  function impactList(title, items) {
+    const lines = (items || []).map((item) =>
+      `<p class="evidence-cite"><strong>${escapeHtml(item.identifier)}</strong> ${escapeHtml(item.document || "")}${item.location ? ` (${escapeHtml(item.location)})` : ""}: ${escapeHtml(item.text)}</p>`
+    ).join("") || "<p><em>None identified.</em></p>";
+    return `<p><strong>${escapeHtml(title)}</strong></p>${lines}`;
+  }
+
+  function renderChangeImpact(data) {
+    const report = data.change_impact;
+    if (!report || !report.impact_count) {
+      $("impact-section").classList.add("hidden");
+      return;
+    }
+    $("impact-meta").textContent =
+      `${report.older_document} → ${report.newer_document} · ${report.impact_count} changed requirement(s). ` +
+      ((report.notes || []).join(" "));
+    const container = $("impact-findings");
+    container.innerHTML = "";
+    (report.impacts || []).forEach((impact) => {
+      const card = document.createElement("div");
+      card.className = "feature-card open";
+      const text = impact.newer_text || impact.older_text;
+      card.innerHTML = `
+        <div class="feature-card__header">
+          <div class="feature-card__title">
+            <strong>${escapeHtml(impact.change)}: ${escapeHtml(impact.item_id)}</strong>
+            <span>${escapeHtml(text)}</span>
+          </div>
+        </div>
+        <div class="feature-card__body" style="display:block;">
+          ${impact.older_text ? `<p><strong>Older:</strong> ${escapeHtml(impact.older_text)}</p>` : ""}
+          ${impact.newer_text ? `<p><strong>Newer:</strong> ${escapeHtml(impact.newer_text)}</p>` : ""}
+          ${impactList("Affected requirements", impact.affected_requirements)}
+          ${impactList("Affected documents", impact.affected_documents)}
+          ${impactList("Affected design frames", impact.affected_design_frames)}
+          ${impactList("Affected logic rules", impact.affected_logic_rules)}
+          ${impactList("Affected test scenarios", impact.affected_test_scenarios)}
+          ${impactList("Affected traceability rows", impact.affected_traceability_rows)}
+        </div>`;
+      container.appendChild(card);
+    });
+    $("impact-section").classList.remove("hidden");
+  }
+
+  function trendBars(series) {
+    const values = series || [];
+    const max = Math.max(...values, 1);
+    return `<div class="trend-bars">${values.map((value) => `<i style="height:${Math.max(2, Math.round((Number(value) / max) * 28))}px"></i>`).join("")}</div>`;
+  }
+
+  function renderBenchmark(data) {
+    const report = data.benchmark;
+    if (!report) {
+      $("benchmark-section").classList.add("hidden");
+      return;
+    }
+    $("benchmark-meta").textContent =
+      `Project ${report.project_name} · ${(report.previous_runs || []).length} earlier run(s). ` +
+      ((report.notes || []).join(" "));
+    const body = $("benchmark-table-body");
+    body.innerHTML = "";
+    (report.trends || []).forEach((trend) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(trend.name)}</td>
+        <td>${escapeHtml(String(trend.current))}</td>
+        <td>${trend.previous == null ? "—" : escapeHtml(String(trend.previous))}</td>
+        <td>${trend.delta == null ? "—" : escapeHtml(String(trend.delta))}</td>
+        <td>${escapeHtml(trend.direction)}</td>
+        <td>${trendBars(trend.series)}</td>`;
+      body.appendChild(tr);
+    });
+    $("benchmark-section").classList.remove("hidden");
   }
 
   function renderExtracted(data) {

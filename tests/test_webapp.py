@@ -271,6 +271,42 @@ def test_requirement_gap_excel_and_pdf_export(client):
     assert pdf.data.startswith(b"%PDF-")
 
 
+def test_requirement_gap_v2_dashboard_fields(client):
+    first = client.post(
+        "/api/requirement-gaps",
+        data={"use_sample_set": "true", "use_sample_versions": "true", "domain": "bfs", "project_name": "web-demo"},
+    )
+    second = client.post(
+        "/api/requirement-gaps",
+        data={"use_sample_set": "true", "use_sample_versions": "true", "domain": "bfs", "project_name": "web-demo"},
+    )
+    assert first.status_code == 200
+    assert second.status_code == 200
+    data = second.get_json()
+    assert data["change_impact"]["impact_count"] >= 1
+    assert data["readiness"]["disclaimer"]
+    assert "not a certification" in data["readiness"]["disclaimer"].lower()
+    assert data["readiness"]["status"]
+    assert data["readiness"]["blocking_items"]
+    assert data["benchmark"]["previous_runs"]
+    assert data["benchmark"]["trends"]
+    status = client.get("/api/jira/status").get_json()
+    assert status["configured"] is False
+    assert "File upload still works" in status["message"]
+    missing = client.post("/api/jira/import", json={"project": "BANK"})
+    assert missing.status_code == 400
+    assert "Jira is not configured" in missing.get_json()["error"]
+    settings = client.post(
+        "/api/jira/settings",
+        json={"url": "https://example.atlassian.net", "email": "ba@example.com", "api_token": "secret-token-value"},
+    )
+    assert settings.status_code == 200
+    body = settings.get_json()
+    assert body["configured"] is True
+    assert "secret-token-value" not in str(body)
+    assert "api_token" not in body
+
+
 def test_requirement_gap_reads_uploaded_csv_logic_sheet(client):
     csv_bytes = (
         b"rule_id,field,condition,outcome\n"
