@@ -194,6 +194,27 @@ def compare_versions(older: Artifact, newer: Artifact) -> VersionComparison:
     return comparison
 
 
+def collapse_identical_statements(artifacts: list[Artifact]) -> list[ExtractedItem]:
+    """Keep the first requirement or rule when a document repeats the same statement.
+
+    V1 still reports the repeat as a Duplicate finding. Quality scores and the
+    traceability matrix use this collapsed list so one sentence is one row.
+    """
+
+    items: list[ExtractedItem] = []
+    seen: set[tuple[str, str]] = set()
+    for artifact in artifacts:
+        for item in artifact.items:
+            if item.item_kind not in {"requirement", "rule"}:
+                continue
+            key = (item.document, _normalize(item.text))
+            if not key[1] or key in seen:
+                continue
+            seen.add(key)
+            items.append(item)
+    return items
+
+
 def extracted_requirement_list(artifacts: list[Artifact]) -> list[dict]:
     rows: list[dict] = []
     for artifact in artifacts:

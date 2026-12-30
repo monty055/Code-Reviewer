@@ -208,6 +208,42 @@ def test_cli_writes_v11_markdown_reports(tmp_path):
     assert "Traceability matrix" in workbook.sheetnames
 
 
+def test_identical_statements_in_one_document_collapse_to_one_row():
+    bundle = _sample_bundle()
+    password = "Password must be at least 8 characters."
+    extracted = [
+        item
+        for artifact in bundle.artifacts
+        if artifact.filename == "brd.md"
+        for item in artifact.items
+        if item.text == password
+    ]
+    assert len(extracted) == 2
+    assert any(
+        finding.category.value == "Duplicate" and password in finding.description
+        for finding in bundle.cross_document.findings
+    )
+
+    quality_rows = [
+        item for item in bundle.quality.scores if item.document == "brd.md" and item.text == password
+    ]
+    matrix_rows = [
+        row for row in bundle.traceability.rows if row.source_document == "brd.md" and row.text == password
+    ]
+    assert len(quality_rows) == 1
+    assert quality_rows[0].item_id == "R2"
+    assert quality_rows[0].consistency.score < 100
+    assert len(matrix_rows) == 1
+    assert matrix_rows[0].requirement_id == "R2"
+
+    for document in {item.document for item in bundle.quality.scores}:
+        texts = [item.text.strip().lower() for item in bundle.quality.scores if item.document == document]
+        assert len(texts) == len(set(texts))
+    for document in {row.source_document for row in bundle.traceability.rows}:
+        texts = [row.text.strip().lower() for row in bundle.traceability.rows if row.source_document == document]
+        assert len(texts) == len(set(texts))
+
+
 def test_existing_v1_reports_still_run_with_v11_fields():
     bundle = _sample_bundle()
     assert bundle.cross_document.findings

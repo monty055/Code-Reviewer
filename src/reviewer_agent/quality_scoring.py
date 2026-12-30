@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from .advanced_analysis import collapse_identical_statements
 from .cross_document import unmeasurable_term_in, vague_term_in
 from .requirement_gap_models import (
     Artifact,
@@ -14,7 +15,6 @@ from .requirement_gap_models import (
     RequirementQualityScore,
 )
 
-_SCORED_KINDS = {"requirement", "rule"}
 _MODAL_RE = re.compile(
     r"\b(?:shall|must|should|will|cannot|can't|must not|shall not|required|optional|may)\b",
     re.I,
@@ -40,7 +40,7 @@ def score_requirements(
     conflict_excerpts = _excerpts_for(findings, "Conflicting")
     duplicate_excerpts = _excerpts_for(findings, "Duplicate")
     scores: list[RequirementQualityScore] = []
-    for item in _scored_items(artifacts):
+    for item in collapse_identical_statements(artifacts):
         scores.append(_score_item(item, conflict_excerpts, duplicate_excerpts))
     average = round(sum(item.overall for item in scores) / len(scores), 1) if scores else 0.0
     notes = [
@@ -50,21 +50,6 @@ def score_requirements(
     if not scores:
         notes.append("No requirements or logic rules were extracted to score.")
     return QualityReport(scores=scores, average_overall=average, notes=notes)
-
-
-def _scored_items(artifacts: list[Artifact]) -> list[ExtractedItem]:
-    items: list[ExtractedItem] = []
-    seen: set[tuple[str, str, str]] = set()
-    for artifact in artifacts:
-        for item in artifact.items:
-            if item.item_kind not in _SCORED_KINDS:
-                continue
-            key = (item.document, item.item_id, item.text)
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append(item)
-    return items
 
 
 def _score_item(

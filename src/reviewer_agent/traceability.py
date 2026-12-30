@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from .advanced_analysis import collapse_identical_statements
 from .cross_document import assess_coverage
 from .requirement_gap_models import (
     Artifact,
@@ -15,7 +16,6 @@ from .requirement_gap_models import (
     TraceabilityRow,
 )
 
-_ROW_KINDS = {"requirement", "rule"}
 _KIND_ORDER = (
     ArtifactKind.BRD,
     ArtifactKind.FSD,
@@ -35,16 +35,13 @@ def build_traceability_matrix(
         by_kind[artifact.kind].append(artifact)
 
     rows: list[TraceabilityRow] = []
-    seen: set[tuple[str, str, str]] = set()
+    collapsed = collapse_identical_statements(artifacts)
+    by_document: dict[str, list[ExtractedItem]] = defaultdict(list)
+    for item in collapsed:
+        by_document[item.document].append(item)
     for kind in _KIND_ORDER:
         for artifact in by_kind.get(kind, []):
-            for item in artifact.items:
-                if item.item_kind not in _ROW_KINDS:
-                    continue
-                key = (item.document, item.item_id, item.text)
-                if key in seen:
-                    continue
-                seen.add(key)
+            for item in by_document.get(artifact.filename, []):
                 rows.append(_row_for(item, by_kind, scenarios))
 
     notes = [
