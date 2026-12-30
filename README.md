@@ -351,6 +351,35 @@ is used for that comparison. Gap and standards checks use the current
 documents, including the newer version. Excel and PDF downloads contain the
 same gap report.
 
+V1.1 adds four results to the same Requirement Gap Analysis run:
+
+1. **Requirement quality scores.** Each extracted requirement or logic rule
+   is scored from 0 to 100 for clarity, testability, completeness, atomicity,
+   and consistency, plus an overall score. Each score lists the reasons that
+   raised or lowered it, such as vague wording, a missing measurable
+   condition, or a conflict already found in the uploaded set.
+2. **Draft test scenarios.** Scenarios are drafted from the extracted
+   requirements and from missing, partial, and conflicting gaps. When no LLM
+   key is configured, generation is heuristic and includes positive,
+   negative, boundary, and gap scenarios. When `OPENAI_API_KEY` or
+   `REVIEWER_LLM_API_KEY` is configured, the model drafts the scenarios.
+   Invalid model answers are dropped and the heuristic drafts are kept.
+3. **Requirement traceability matrix.** Each row is one requirement, with
+   its source document and whether it appears in the BRD, FSD, user stories,
+   design, logic sheet, and drafted test scenarios. The matrix is shown in
+   the UI and included in the Excel and PDF exports.
+4. **Security and NFR gap analysis.** A separate report covers security,
+   performance and scalability, availability and reliability, accessibility,
+   usability, browser and device compatibility, backup and disaster
+   recovery, data privacy, logging and monitoring, and maintainability.
+   Each category is marked covered, partial, or missing, with evidence,
+   document references, flags for vague or unmeasurable statements, and a
+   recommendation. Non-functional statements are collected with the V1 NFR
+   extractor.
+
+The CLI writes `quality-scores.md`, `test-scenarios.md`,
+`traceability-matrix.md`, and `nfr-report.md` next to the V1 reports.
+
 Report 1 needs at least two artifacts. Report 2 can run on whatever set was
 uploaded.
 
@@ -442,7 +471,13 @@ entry the LLM does not validly assess keeps its heuristic result.
 
 - Coverage between documents is measured by shared vocabulary. A requirement
   restated in different words can be reported missing, and two statements that
-  share words but mean different things can look covered.
+  share words but mean different things can look covered. The traceability
+  matrix uses the same matching.
+- Quality scores, heuristic test scenarios, and the NFR category report are
+  wording checks. They do not execute tests or certify that a requirement is
+  well written.
+- LLM scenario generation needs a configured API key and the `llm` extra. If
+  the model call fails, the heuristic scenarios are shown.
 - Numeric and required/optional conflicts are found only for a few known
   constraints or between closely worded statements.
 - Standards checks rely on curated phrases within a single statement. Unusual

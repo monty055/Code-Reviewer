@@ -182,6 +182,140 @@ class VersionComparison:
 
 
 @dataclass
+class DimensionScore:
+    """One quality dimension for a requirement, with the reasons behind the score."""
+
+    name: str
+    score: int
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class RequirementQualityScore:
+    """Quality scores for one extracted requirement or logic rule."""
+
+    item_id: str
+    text: str
+    document: str
+    artifact_kind: str
+    location: str
+    item_kind: str
+    clarity: DimensionScore
+    testability: DimensionScore
+    completeness: DimensionScore
+    atomicity: DimensionScore
+    consistency: DimensionScore
+    overall: int
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class QualityReport:
+    scores: list[RequirementQualityScore] = field(default_factory=list)
+    average_overall: float = 0.0
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def requirement_count(self) -> int:
+        return len(self.scores)
+
+
+@dataclass
+class TestScenario:
+    """One drafted test scenario tied to a requirement or a gap."""
+
+    scenario_id: str
+    title: str
+    requirement_id: str
+    source_document: str
+    scenario_type: str
+    preconditions: str
+    steps: list[str] = field(default_factory=list)
+    expected_result: str = ""
+    related_gap: str = ""
+    generated_by: str = "heuristic"
+
+
+@dataclass
+class TestScenarioReport:
+    scenarios: list[TestScenario] = field(default_factory=list)
+    generation_mode: str = "heuristic"
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def scenario_count(self) -> int:
+        return len(self.scenarios)
+
+
+@dataclass
+class TraceabilityCell:
+    """Where a requirement appears in one artifact type."""
+
+    status: str
+    excerpt: str = ""
+    document: str = ""
+    location: str = ""
+
+
+@dataclass
+class TraceabilityRow:
+    """One requirement and its appearances across the uploaded set and test scenarios."""
+
+    requirement_id: str
+    text: str
+    source_document: str
+    source_kind: str
+    source_location: str
+    brd: TraceabilityCell
+    fsd: TraceabilityCell
+    user_stories: TraceabilityCell
+    design: TraceabilityCell
+    logic_sheet: TraceabilityCell
+    test_scenarios: TraceabilityCell
+
+
+@dataclass
+class TraceabilityMatrix:
+    rows: list[TraceabilityRow] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def row_count(self) -> int:
+        return len(self.rows)
+
+
+@dataclass
+class NfrCategoryResult:
+    """Coverage of one security or NFR category across the uploaded set."""
+
+    category_id: str
+    category: str
+    status: str
+    evidence: list[Evidence] = field(default_factory=list)
+    document_references: list[str] = field(default_factory=list)
+    vague_flags: list[str] = field(default_factory=list)
+    recommendation: str = ""
+
+
+@dataclass
+class NfrReport:
+    categories: list[NfrCategoryResult] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def covered_count(self) -> int:
+        return sum(1 for item in self.categories if item.status == "covered")
+
+    @property
+    def partial_count(self) -> int:
+        return sum(1 for item in self.categories if item.status == "partial")
+
+    @property
+    def missing_count(self) -> int:
+        return sum(1 for item in self.categories if item.status == "missing")
+
+
+@dataclass
 class RequirementGapBundle:
     """Document-gap and standards-checklist results from one run."""
 
@@ -193,3 +327,7 @@ class RequirementGapBundle:
     analysis_mode: str = "heuristic"
     notes: list[str] = field(default_factory=list)
     version_comparison: VersionComparison | None = None
+    quality: QualityReport | None = None
+    test_scenarios: TestScenarioReport | None = None
+    traceability: TraceabilityMatrix | None = None
+    nfr: NfrReport | None = None

@@ -42,7 +42,11 @@ from .requirement_gap_report import (
     render_bundle_json,
     render_cross_document_markdown,
     render_extracted_markdown,
+    render_nfr_markdown,
+    render_quality_markdown,
     render_standards_markdown,
+    render_test_scenarios_markdown,
+    render_traceability_markdown,
     render_version_markdown,
 )
 
@@ -194,7 +198,7 @@ def build_parser() -> argparse.ArgumentParser:
     gap_docs_parser.add_argument(
         "--use-llm",
         action="store_true",
-        help="If an API key is configured, assess each standards entry with the LLM. Falls back to heuristics.",
+        help="If an API key is configured, assess each standards entry with the LLM. Test scenarios also use the LLM when a key is configured. Falls back to heuristics.",
     )
     gap_docs_parser.add_argument(
         "--format",
@@ -461,12 +465,31 @@ def run_requirement_gaps_command(args: argparse.Namespace) -> int:
             first.write_text(rendered_one, encoding="utf-8")
             second.write_text(rendered_two or "", encoding="utf-8")
             extracted_path.write_text(extracted, encoding="utf-8")
+            extra_reports = []
+            if bundle.quality:
+                quality_path = out / "quality-scores.md"
+                quality_path.write_text(render_quality_markdown(bundle.quality), encoding="utf-8")
+                extra_reports.append(quality_path)
+            if bundle.test_scenarios:
+                scenario_path = out / "test-scenarios.md"
+                scenario_path.write_text(render_test_scenarios_markdown(bundle.test_scenarios), encoding="utf-8")
+                extra_reports.append(scenario_path)
+            if bundle.traceability:
+                matrix_path = out / "traceability-matrix.md"
+                matrix_path.write_text(render_traceability_markdown(bundle.traceability), encoding="utf-8")
+                extra_reports.append(matrix_path)
+            if bundle.nfr:
+                nfr_path = out / "nfr-report.md"
+                nfr_path.write_text(render_nfr_markdown(bundle.nfr), encoding="utf-8")
+                extra_reports.append(nfr_path)
             try:
                 (out / "requirement-gaps.xlsx").write_bytes(render_gap_excel(bundle))
                 (out / "requirement-gaps.pdf").write_bytes(render_gap_pdf(bundle))
             except GapExportError as exc:
                 print(f"warning: {exc}", file=sys.stderr)
             print(f"Reports written to {first}, {second}, and {extracted_path}")
+            for path in extra_reports:
+                print(f"Report written to {path}")
             if version_md:
                 version_path = out / "version-comparison.md"
                 version_path.write_text(version_md, encoding="utf-8")
@@ -478,6 +501,14 @@ def run_requirement_gaps_command(args: argparse.Namespace) -> int:
             print(extracted)
             print(rendered_one)
             print(rendered_two)
+            if bundle.quality:
+                print(render_quality_markdown(bundle.quality))
+            if bundle.test_scenarios:
+                print(render_test_scenarios_markdown(bundle.test_scenarios))
+            if bundle.traceability:
+                print(render_traceability_markdown(bundle.traceability))
+            if bundle.nfr:
+                print(render_nfr_markdown(bundle.nfr))
             if version_md:
                 print(version_md)
     return 0
