@@ -42,16 +42,20 @@ from .standards_library import domain_choices
 from .requirement_gap import load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
 from .requirement_gap_models import ArtifactKind
 from .requirement_gap_report import (
+    render_benchmark_markdown,
     render_bundle_json,
+    render_change_impact_markdown,
     render_cross_document_markdown,
     render_extracted_markdown,
     render_nfr_markdown,
     render_quality_markdown,
+    render_readiness_markdown,
     render_standards_markdown,
     render_test_scenarios_markdown,
     render_traceability_markdown,
     render_version_markdown,
 )
+from .jira_integration import JiraError, create_gap_issues, jira_configured
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -240,6 +244,23 @@ def build_parser() -> argparse.ArgumentParser:
         "-o",
         default=None,
         help="Directory for the gap reports, Excel workbook, and PDF. Defaults to stdout.",
+    )
+    gap_docs_parser.add_argument("--jira-project", default=None, help="Import user stories from this Jira project key.")
+    gap_docs_parser.add_argument("--jira-jql", default=None, help="Import user stories with this Jira JQL query.")
+    gap_docs_parser.add_argument(
+        "--project-name",
+        default="default",
+        help="Project name used when saving this run for historical benchmarking.",
+    )
+    gap_docs_parser.add_argument(
+        "--history-dir",
+        default=None,
+        help="Directory for saved analysis runs. Defaults to REVIEWER_HISTORY_DIR or .requirement-gap-history.",
+    )
+    gap_docs_parser.add_argument(
+        "--create-jira-issues",
+        action="store_true",
+        help="Create a Jira issue for each document-gap finding. Requires Jira credentials and --jira-project.",
     )
 
     serve_parser = sub.add_parser("serve", help="Launch the web UI for interactive code reviews.")
@@ -486,8 +507,19 @@ def run_requirement_gaps_command(args: argparse.Namespace) -> int:
             older_version=older_version,
             newer_version=newer_version,
             framework_ids=args.framework,
+            jira_project=args.jira_project,
+            jira_jql=args.jira_jql,
+            project_name=args.project_name,
+            history_dir=args.history_dir,
         )
-    except (ArtifactIngestError, ValueError) as exc:
+        if args.create_jira_issues:
+            if not jira_configured():
+                raise ArtifactIngestError(
+                    "Jira is not configured. Set JIRA_URL, JIRA_EMAIL, and JIRA_API_TOKEN. File upload still works."
+                )
+            created = create_gap_issues(bundle, project=args.jira_project or "")
+            print(f"Created {len(created)} Jira issue(s): {', '.join(item['key'] for item in created)}")
+    except (ArtifactIngestError, ValueError, JiraError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
@@ -545,6 +577,18 @@ def run_requirement_gaps_command(args: argparse.Namespace) -> int:
                 nfr_path = out / "nfr-report.md"
                 nfr_path.write_text(render_nfr_markdown(bundle.nfr), encoding="utf-8")
                 extra_reports.append(nfr_path)
+            if bundle.change_impact:
+                impact_path = out / "change-impact.md"
+                impact_path.write_text(render_change_impact_markdown(bundle.change_impact), encoding="utf-8")
+                extra_reports.append(impact_path)
+            if bundle.benchmark:
+                benchmark_path = out / "benchmark.md"
+                benchmark_path.write_text(render_benchmark_markdown(bundle.benchmark), encoding="utf-8")
+                extra_reports.append(benchmark_path)
+            if bundle.readiness:
+                readiness_path = out / "release-readiness.md"
+                readiness_path.write_text(render_readiness_markdown(bundle.readiness), encoding="utf-8")
+                extra_reports.append(readiness_path)
             try:
                 (out / "requirement-gaps.xlsx").write_bytes(render_gap_excel(bundle))
                 (out / "requirement-gaps.pdf").write_bytes(render_gap_pdf(bundle))
@@ -572,6 +616,12 @@ def run_requirement_gaps_command(args: argparse.Namespace) -> int:
                 print(render_traceability_markdown(bundle.traceability))
             if bundle.nfr:
                 print(render_nfr_markdown(bundle.nfr))
+            if bundle.change_impact:
+                print(render_change_impact_markdown(bundle.change_impact))
+            if bundle.benchmark:
+                print(render_benchmark_markdown(bundle.benchmark))
+            if bundle.readiness:
+                print(render_readiness_markdown(bundle.readiness))
             if version_md:
                 print(version_md)
     return 0

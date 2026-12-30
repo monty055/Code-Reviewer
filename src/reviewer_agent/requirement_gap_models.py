@@ -316,6 +316,119 @@ class NfrReport:
 
 
 @dataclass
+class ImpactedItem:
+    """One related requirement, document, design frame, logic rule, scenario, or matrix row."""
+
+    kind: str
+    identifier: str
+    text: str
+    document: str = ""
+    location: str = ""
+    reason: str = ""
+
+
+@dataclass
+class ChangeImpact:
+    """What a single added, removed, or changed requirement affects."""
+
+    change: str
+    item_id: str
+    older_text: str
+    newer_text: str
+    source_document: str
+    affected_requirements: list[ImpactedItem] = field(default_factory=list)
+    affected_documents: list[ImpactedItem] = field(default_factory=list)
+    affected_design_frames: list[ImpactedItem] = field(default_factory=list)
+    affected_logic_rules: list[ImpactedItem] = field(default_factory=list)
+    affected_test_scenarios: list[ImpactedItem] = field(default_factory=list)
+    affected_traceability_rows: list[ImpactedItem] = field(default_factory=list)
+
+
+@dataclass
+class ChangeImpactReport:
+    older_document: str = ""
+    newer_document: str = ""
+    impacts: list[ChangeImpact] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def impact_count(self) -> int:
+        return len(self.impacts)
+
+
+@dataclass
+class RunMetrics:
+    """Comparable metrics saved from one analysis run."""
+
+    gap_count: int = 0
+    high_gaps: int = 0
+    medium_gaps: int = 0
+    low_gaps: int = 0
+    quality_average: float = 0.0
+    standards_covered: int = 0
+    standards_gaps: int = 0
+    standards_readiness: float = 0.0
+    nfr_covered: int = 0
+    nfr_partial: int = 0
+    nfr_missing: int = 0
+    nfr_coverage: float = 0.0
+    traceability_coverage: float = 0.0
+
+
+@dataclass
+class SavedRun:
+    run_id: str
+    project_name: str
+    saved_at: str
+    domain_id: str
+    domain_label: str
+    artifacts: list[str] = field(default_factory=list)
+    metrics: RunMetrics = field(default_factory=RunMetrics)
+
+
+@dataclass
+class MetricTrend:
+    name: str
+    current: float
+    previous: float | None
+    delta: float | None
+    direction: str
+    series: list[float] = field(default_factory=list)
+
+
+@dataclass
+class BenchmarkReport:
+    project_name: str
+    current: SavedRun | None = None
+    previous_runs: list[SavedRun] = field(default_factory=list)
+    trends: list[MetricTrend] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass
+class BlockingItem:
+    source: str
+    severity: str
+    title: str
+    detail: str
+
+
+@dataclass
+class ReleaseReadinessReport:
+    """Combined readiness view. This is an assessment, not a certification."""
+
+    status: str
+    disclaimer: str
+    open_gaps_by_severity: dict[str, int] = field(default_factory=dict)
+    standards_readiness: float = 0.0
+    nfr_coverage: float = 0.0
+    quality_average: float = 0.0
+    traceability_coverage: float = 0.0
+    blocking_items: list[BlockingItem] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass
 class RequirementGapBundle:
     """Document-gap and standards-checklist results from one run."""
 
@@ -331,3 +444,8 @@ class RequirementGapBundle:
     test_scenarios: TestScenarioReport | None = None
     traceability: TraceabilityMatrix | None = None
     nfr: NfrReport | None = None
+    change_impact: ChangeImpactReport | None = None
+    benchmark: BenchmarkReport | None = None
+    readiness: ReleaseReadinessReport | None = None
+    project_name: str = "default"
+    run_id: str = ""

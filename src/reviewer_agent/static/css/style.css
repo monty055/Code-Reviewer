@@ -691,3 +691,39 @@ textarea#requirements-text,
 .score-chip--low { background: rgba(229, 86, 109, 0.18); color: var(--not-met); }
 .trace-cell { font-size: 0.78rem; }
 .trace-cell strong { display: block; text-transform: capitalize; }
+
+.artifact-slot input[type="text"],
+.artifact-slot input[type="url"],
+.artifact-slot input[type="email"],
+.artifact-slot input[type="password"],
+.options__row input[type="text"],
+#jira-issue-project {
+  background: #0f1326;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.readiness-metric {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.readiness-metric strong { display: block; font-size: 1.2rem; margin-top: 6px; }
+.readiness-metric span { color: var(--text-muted); font-size: 0.78rem; }
+.trend-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+.trend-bars i {
+  display: block;
+  width: 8px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+}

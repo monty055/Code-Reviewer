@@ -405,6 +405,31 @@ V1.1 adds four results to the same Requirement Gap Analysis run:
 The CLI writes `quality-scores.md`, `test-scenarios.md`,
 `traceability-matrix.md`, and `nfr-report.md` next to the V1 reports.
 
+V2 adds four results to the same Requirement Gap Analysis run:
+
+1. **Jira integration.** Import user stories from a Jira project or JQL as a
+   user-stories artifact, and optionally create Jira issues for document-gap
+   findings. The Jira URL, email, and API token are read from `JIRA_URL`,
+   `JIRA_EMAIL`, and `JIRA_API_TOKEN`, or from the settings form. The token
+   is kept in process memory and is never written to logs, saved runs, or
+   API responses. When Jira is not configured, the UI shows a clear message
+   and file upload still works.
+2. **Change impact analysis.** When an older and a newer document version
+   are marked, each added, removed, or changed requirement lists the related
+   requirements, documents, design frames, logic rules, test scenarios, and
+   traceability rows, using the traceability matrix.
+3. **Historical project benchmarking.** Each analysis run is saved locally
+   under `.requirement-gap-history/` (or `REVIEWER_HISTORY_DIR`). A new run
+   is compared with earlier runs for the same project name on gap counts,
+   quality scores, standards readiness, and NFR coverage, with trends.
+4. **Release readiness dashboard.** One view combines open gaps by severity,
+   standards readiness, NFR coverage, quality scores, and traceability
+   coverage into a readiness status and lists the blocking items. This is a
+   readiness assessment, not a certification.
+
+The CLI also writes `change-impact.md`, `benchmark.md`, and
+`release-readiness.md`.
+
 Report 1 needs at least two artifacts. Report 2 can run on whatever set was
 uploaded.
 
@@ -453,7 +478,8 @@ reviewer-agent serve
 
 In the web UI, open **Requirement Gap Analysis**, click **Load sample set**,
 optionally click **Load sample versions**, choose a domain, and run the
-analysis.
+analysis. To import Jira stories, configure Jira and click **Import Jira
+user stories**, or pass `--jira-project` / `--jira-jql` on the CLI.
 
 CLI:
 
@@ -503,6 +529,17 @@ entry the LLM does not validly assess keeps its heuristic result.
   well written.
 - LLM scenario generation needs a configured API key and the `llm` extra. If
   the model call fails, the heuristic scenarios are shown.
+- Jira import uses the Jira REST search API and maps issue summaries and
+  descriptions into a user-stories artifact. Custom fields and workflow
+  states are not imported. Issue creation uses the Task issue type unless
+  you change it, and a project that requires extra fields can reject the
+  create call.
+- Change impact follows the same vocabulary matching as the traceability
+  matrix, so a rewritten requirement can miss a related row.
+- Saved runs store metrics only. They do not keep uploaded documents or
+  Jira tokens.
+- The release readiness dashboard is a readiness assessment, not a
+  certification or an approval to ship.
 - Numeric and required/optional conflicts are found only for a few known
   constraints or between closely worded statements.
 - Standards checks rely on curated phrases within a single statement. Unusual
