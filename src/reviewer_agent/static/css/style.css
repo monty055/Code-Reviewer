@@ -660,4 +660,21 @@ textarea#requirements-text {
 }
 .library-group summary { cursor: pointer; }
 #app-req-gaps .criteria-table a { color: var(--accent); }
-#extracted-section .table-scroll { max-height: 420px; overflow: auto; }
+#extracted-section .table-scroll,
+#quality-section .table-scroll,
+#scenario-section .table-scroll,
+#traceability-section .table-scroll { max-height: 480px; overflow: auto; }
+.table-scroll--wide table { min-width: 1280px; }
+.score-chip {
+  display: inline-block;
+  min-width: 2.2rem;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.score-chip--high { background: rgba(53, 196, 122, 0.18); color: var(--met); }
+.score-chip--mid { background: rgba(232, 185, 59, 0.18); color: var(--partial); }
+.score-chip--low { background: rgba(229, 86, 109, 0.18); color: var(--not-met); }
+.trace-cell { font-size: 0.78rem; }
+.trace-cell strong { display: block; text-transform: capitalize; }

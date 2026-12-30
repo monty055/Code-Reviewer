@@ -221,6 +221,23 @@ def test_requirement_gap_sample_returns_both_reports_and_extracted_list(client):
     assert "Ambiguous" in categories
     assert "Duplicate" in categories
     assert "Missing section" in categories
+    assert data["quality"]["scores"]
+    assert data["quality"]["scores"][0]["reasons"]
+    assert data["test_scenarios"]["scenarios"]
+    assert data["traceability"]["rows"]
+    assert data["nfr_report"]["categories"]
+    assert {item["category"] for item in data["nfr_report"]["categories"]} >= {
+        "Security",
+        "Performance and scalability",
+        "Availability and reliability",
+        "Accessibility",
+        "Usability",
+        "Browser and device compatibility",
+        "Backup and disaster recovery",
+        "Data privacy",
+        "Logging and monitoring",
+        "Maintainability",
+    }
 
 
 def test_requirement_gap_standards_report_changes_with_domain(client):
@@ -245,6 +262,11 @@ def test_requirement_gap_excel_and_pdf_export(client):
     pdf = client.post("/api/requirement-gaps/export", data={"use_sample_set": "true", "domain": "bfs", "format": "pdf"})
     assert excel.status_code == 200
     assert excel.data[:2] == b"PK"
+    from openpyxl import load_workbook
+
+    workbook = load_workbook(io.BytesIO(excel.data))
+    assert "Traceability matrix" in workbook.sheetnames
+    assert "Security and NFR" in workbook.sheetnames
     assert pdf.status_code == 200
     assert pdf.data.startswith(b"%PDF-")
 

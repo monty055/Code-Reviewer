@@ -164,6 +164,65 @@ def item_evidence(item: ExtractedItem) -> Evidence:
     return Evidence(item.document, item.artifact_kind.label, _short(item.text, 400), item.location or item.item_id)
 
 
+def is_nfr_item(item: ExtractedItem) -> bool:
+    """True when V1 treats this extracted statement as a non-functional requirement."""
+
+    return _is_nfr(item)
+
+
+def extract_nfr_statements(artifacts: list[Artifact]) -> list[ExtractedItem]:
+    """Return unique NFR statements using the V1 section and keyword extractors."""
+
+    found: list[ExtractedItem] = []
+    seen: set[tuple[str, str]] = set()
+    for artifact in artifacts:
+        for item in artifact.items:
+            if not _is_nfr(item):
+                continue
+            key = (item.document, item.text.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append(item)
+    return found
+
+
+def vague_term_in(text: str) -> str | None:
+    """Return a vague or placeholder term when the statement is not already numeric."""
+
+    match = _PLACEHOLDER_RE.search(text)
+    if not match and not re.search(r"\d", text):
+        match = _AMBIGUOUS_RE.search(text)
+    return match.group(1).lower() if match else None
+
+
+def unmeasurable_term_in(text: str) -> str | None:
+    """Return a vague or placeholder term even when a number is also present."""
+
+    match = _PLACEHOLDER_RE.search(text) or _AMBIGUOUS_RE.search(text)
+    return match.group(1).lower() if match else None
+
+
+def vague_terms_in(text: str) -> list[str]:
+    """Return every vague or placeholder term in a statement."""
+
+    found: list[str] = []
+    for pattern in (_PLACEHOLDER_RE, _AMBIGUOUS_RE):
+        for match in pattern.finditer(text):
+            term = match.group(1).lower()
+            if term not in found:
+                found.append(term)
+    return found
+
+
+def assess_coverage(item: ExtractedItem, artifacts: list[Artifact]) -> tuple[str, ExtractedItem | None]:
+    """Reuse V1 coverage matching: covered, partial, or missing against a document set."""
+
+    if not artifacts:
+        return "missing", None
+    return _Target(artifacts).assess(item)
+
+
 # ---------------------------------------------------------------- conflicts
 
 

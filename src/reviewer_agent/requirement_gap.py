@@ -20,10 +20,14 @@ from .advanced_analysis import (
 from .artifact_ingest import ArtifactIngestError, ingest_figma_url, ingest_path
 from .cross_document import compare_artifacts
 from .llm_client import is_configured
+from .nfr_analysis import analyze_nfr_gaps
+from .quality_scoring import score_requirements
 from .requirement_gap_models import Artifact, ArtifactKind, RequirementGapBundle, VersionComparison
 from .standards_analysis import analyze_standards
 from .standards_library import selected_entries
 from .standards_llm import apply_llm_assessment
+from .test_scenarios import generate_test_scenarios
+from .traceability import build_traceability_matrix
 
 SAMPLE_DIRNAME = "requirement_gap"
 
@@ -105,6 +109,14 @@ def run_requirement_gap_analysis(
         elif apply_llm_assessment(standards, loaded, entries):
             mode = "heuristic+llm"
 
+    findings = list(cross_document.findings)
+    quality = score_requirements(loaded, findings)
+    test_scenarios = generate_test_scenarios(loaded, findings, use_llm=use_llm)
+    if test_scenarios.generation_mode == "llm":
+        mode = "heuristic+llm" if mode == "heuristic" else mode
+    traceability = build_traceability_matrix(loaded, test_scenarios.scenarios)
+    nfr = analyze_nfr_gaps(loaded)
+
     return RequirementGapBundle(
         domain_id=domain.domain_id,
         domain_label=domain.label,
@@ -114,4 +126,8 @@ def run_requirement_gap_analysis(
         analysis_mode=mode,
         notes=notes,
         version_comparison=version_comparison,
+        quality=quality,
+        test_scenarios=test_scenarios,
+        traceability=traceability,
+        nfr=nfr,
     )

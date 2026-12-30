@@ -47,13 +47,21 @@ from .standards_library import domain_choices, library_as_dict, load_library
 from .requirement_gap import SAMPLE_FILES, load_sample_artifacts, load_sample_versions, run_requirement_gap_analysis
 from .requirement_gap_models import ArtifactKind
 from .requirement_gap_report import (
+    nfr_dict,
+    quality_dict,
     render_bundle_json,
     render_cross_document_json,
     render_cross_document_markdown,
     render_extracted_markdown,
+    render_nfr_markdown,
+    render_quality_markdown,
     render_standards_json,
     render_standards_markdown,
+    render_test_scenarios_markdown,
+    render_traceability_markdown,
     render_version_markdown,
+    test_scenarios_dict,
+    traceability_dict,
     version_comparison_dict,
 )
 
@@ -307,6 +315,18 @@ def create_app() -> Flask:
                 "version_markdown": None
                 if bundle.version_comparison is None
                 else render_version_markdown(bundle.version_comparison),
+                "quality": None if bundle.quality is None else quality_dict(bundle.quality),
+                "quality_markdown": None if bundle.quality is None else render_quality_markdown(bundle.quality),
+                "test_scenarios": None if bundle.test_scenarios is None else test_scenarios_dict(bundle.test_scenarios),
+                "test_scenarios_markdown": None
+                if bundle.test_scenarios is None
+                else render_test_scenarios_markdown(bundle.test_scenarios),
+                "traceability": None if bundle.traceability is None else traceability_dict(bundle.traceability),
+                "traceability_markdown": None
+                if bundle.traceability is None
+                else render_traceability_markdown(bundle.traceability),
+                "nfr_report": None if bundle.nfr is None else nfr_dict(bundle.nfr),
+                "nfr_markdown": None if bundle.nfr is None else render_nfr_markdown(bundle.nfr),
                 "bundle": _json.loads(render_bundle_json(bundle)),
             }
         )
